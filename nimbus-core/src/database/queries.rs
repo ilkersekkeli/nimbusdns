@@ -5,7 +5,7 @@
 use std::path::Path;
 
 use rusqlite::params;
-use tracing::info;
+use tracing::{debug, info};
 
 use serde::Serialize;
 
@@ -132,7 +132,12 @@ impl QueryDb {
                 "DELETE FROM queries WHERE timestamp < ?1",
                 params![cutoff],
             )?;
-            info!("Deleted {} old queries (cutoff: {})", count, cutoff);
+            // Runs hourly; a no-op purge is not worth an info line each time.
+            if count > 0 {
+                info!("Deleted {} old queries (cutoff: {})", count, cutoff);
+            } else {
+                debug!("No queries older than cutoff {} to delete", cutoff);
+            }
             Ok(count as i64)
         })
     }
