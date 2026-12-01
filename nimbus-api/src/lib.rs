@@ -162,6 +162,7 @@ fn build_router(internal_state: Arc<InternalState>) -> Router {
 
         // Client queries imported from an upstream resolver (e.g. AD DNS)
         .route("/api/client-queries", get(get_client_queries))
+        .route("/api/client-queries/top_clients", get(get_client_query_top_clients))
         .route(INGEST_PATH, post(post_ingest_client_queries))
         .route(PAIR_PATH, post(post_ingest_pair))
         .route("/api/ingest/status", get(get_ingest_status))
@@ -913,6 +914,20 @@ async fn get_client_queries(
     })))
 }
 
+/// GET /api/client-queries/top_clients - most active real clients (from the
+/// collector) in the last 24 hours. The Overview uses it in place of the
+/// native top clients, which only see the forwarding DNS server.
+async fn get_client_query_top_clients(
+    State(state): State<Arc<InternalState>>,
+) -> Result<(StatusCode, Json<serde_json::Value>), (StatusCode, Json<serde_json::Value>)> {
+    let since = chrono::Utc::now().timestamp() - 86_400;
+    let db = state.app_state.database.nimbus_db.clone();
+    let items = db_blocking(move || db.get_top_client_query_clients(since, 10))
+        .await
+        .map_err(|e| api_err(StatusCode::INTERNAL_SERVER_ERROR, &e))?;
+    Ok(api_ok(items))
+}
+
 /// POST /api/ingest/client-queries - batch import from a collector.
 /// The body is parsed only after the key check, so unauthenticated callers
 /// learn nothing about the expected payload.
@@ -1655,7 +1670,8 @@ async fn get_endpoints() -> (StatusCode, Json<serde_json::Value>) {
         "/api/blocking", "/api/allowlist", "/api/denylist",
         "/api/domains", "/api/groups", "/api/clients", "/api/adlists",
         "/api/database", "/api/queries", "/api/queries/suggestions",
-        "/api/client-queries", "/api/ingest/client-queries", "/api/ingest/pair",
+        "/api/client-queries", "/api/client-queries/top_clients",
+        "/api/ingest/client-queries", "/api/ingest/pair",
         "/api/ingest/status", "/api/ingest/setup", "/api/ingest/rotate",
         "/api/history", "/api/blocklist", "/api/blocklist/entries",
         "/api/blocklist/refresh", "/api/version", "/api/info",
@@ -1852,6 +1868,21 @@ mod client_query_api_tests {
         ips.sort();
         assert_eq!(ips, ["192.0.2.54", "192.0.2.61"]);
         assert_eq!(body["data"]["entries"][0]["domain"], "www.mynet.com");
+    }
+
+    #[tokio::test]
+    async fn top_clients_lists_real_clients_not_the_forwarder() {
+        let (app, _) = router(None, Some(KEY));
+        // Recent events (the fixed fixture time would fall outside 24 h)
+        let now = chrono::Utc::now().to_rfc3339();
+        let ev = |id: &str, client: &str| serde_json::json!({ "id": id, "time": now, "client": client, "qname": "a.com.", "qtype": 1 });
+        send(&app, ingest_req(Some(KEY), batch(vec![ev("t|1", "192.0.2.54"), ev("t|2", "192.0.2.54"), ev("t|3", "192.0.2.61")]))).await;
+        let req = HttpRequest::get("/api/client-queries/top_clients").body(Body::empty()).unwrap();
+        let (status, body) = send(&app, req).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        assert_eq!(body["data"][0]["name"], "192.0.2.54");
+        assert_eq!(body["data"][0]["count"], 2);
+        assert_eq!(body["data"][1]["name"], "192.0.2.61");
     }
 
     #[tokio::test]

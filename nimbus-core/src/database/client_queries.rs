@@ -185,6 +185,28 @@ impl QueryDb {
         })
     }
 
+    /// Most active clients since `since` (Unix seconds), by query count.
+    pub fn get_top_client_query_clients(
+        &self,
+        since: i64,
+        limit: usize,
+    ) -> Result<Vec<super::queries::CountedItem>, DatabaseError> {
+        self.conn.with_conn(|conn| {
+            let mut stmt = conn.prepare(
+                "SELECT client, COUNT(*) AS cnt FROM client_queries \
+                 WHERE timestamp >= ?1 GROUP BY client ORDER BY cnt DESC, client ASC LIMIT ?2",
+            )?;
+            let rows = stmt.query_map(params![since, limit as i64], |row| {
+                Ok(super::queries::CountedItem { name: row.get(0)?, count: row.get(1)? })
+            })?;
+            let mut result = Vec::new();
+            for row in rows {
+                result.push(row?);
+            }
+            Ok(result)
+        })
+    }
+
     /// Delete client queries older than `max_age_secs`. Returns rows deleted.
     pub fn delete_old_client_queries(&self, max_age_secs: i64) -> Result<i64, DatabaseError> {
         let cutoff = chrono::Utc::now().timestamp() - max_age_secs;
@@ -313,6 +335,23 @@ mod tests {
             .unwrap();
         assert_eq!(total, 5);
         assert_eq!(page.iter().map(|e| e.timestamp).collect::<Vec<_>>(), [103, 102]);
+    }
+
+    #[test]
+    fn top_clients_counts_recent_rows_only() {
+        let db = test_db();
+        db.insert_client_queries(&[
+            row("k1", 1000, "10.0.0.5", "a.com"),
+            row("k2", 1001, "10.0.0.5", "b.com"),
+            row("k3", 1002, "10.0.0.9", "a.com"),
+            row("k4", 10, "10.0.0.7", "old.com"),
+        ])
+        .unwrap();
+        let top = db.get_top_client_query_clients(500, 10).unwrap();
+        assert_eq!(top.len(), 2, "rows before `since` are ignored");
+        assert_eq!((top[0].name.as_str(), top[0].count), ("10.0.0.5", 2));
+        assert_eq!((top[1].name.as_str(), top[1].count), ("10.0.0.9", 1));
+        assert_eq!(db.get_top_client_query_clients(500, 1).unwrap().len(), 1, "limit applies");
     }
 
     #[test]

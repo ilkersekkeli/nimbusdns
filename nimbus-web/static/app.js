@@ -445,7 +445,7 @@ pages.overview = {
       </div>
       <div class="grid grid-3" style="margin-top:16px">
         <div class="card"><div class="card-head"><div><h2>Top domains</h2><div class="desc">Most queried</div></div></div><div id="ov-domains">${skeletonRows()}</div></div>
-        <div class="card"><div class="card-head"><div><h2>Top clients</h2><div class="desc">Most active devices</div></div></div><div id="ov-clients">${skeletonRows()}</div></div>
+        <div class="card"><div class="card-head"><div><h2>Top clients</h2><div class="desc" id="ov-clients-desc">Most active devices</div></div></div><div id="ov-clients">${skeletonRows()}</div></div>
         <div class="card"><div class="card-head"><div><h2>Recently blocked</h2><div class="desc">Latest filtered requests</div></div><a href="#/queries?status=1" class="btn btn-sm btn-ghost">View all</a></div><div id="ov-blocked">${skeletonRows()}</div></div>
       </div>
       <div class="card" style="margin-top:16px"><div class="card-head"><div><h2>System</h2><div class="desc">Resource usage of the NimbusDNS process</div></div></div>
@@ -465,9 +465,10 @@ pages.overview = {
     renderChart(el, this.history);
   },
   async load(quiet) {
-    const [sum, hist, domains, clients, blocked, sys, bl, cfg] = await Promise.allSettled([
+    const [sum, hist, domains, clients, blocked, sys, bl, cfg, realClients] = await Promise.allSettled([
       api('/api/stats/summary'), api('/api/history'), api('/api/stats/top_domains'), api('/api/stats/top_clients'),
       api('/api/stats/recent_blocked'), api('/api/info/system'), api('/api/blocklist'), app.config(true),
+      api('/api/client-queries/top_clients'),
     ]);
     if (!$('#ov-tiles')) return; // navigated away
     const v = p => (p.status === 'fulfilled' ? p.value : null);
@@ -499,7 +500,17 @@ pages.overview = {
       return `<ul class="rank">${items.slice(0, 10).map(i => `<li><span class="r-name ${key === 'domains' ? 'mono' : 'mono'}" title="${esc(trimDot(i.name))}">${esc(trimDot(i.name) || '—')}</span><span class="r-val">${fmtNum(i.count)}</span><span class="r-bar" style="width:${(i.count / top) * 100}%"></span></li>`).join('')}</ul>`;
     };
     $('#ov-domains').innerHTML = rank(v(domains), 'domains', 'No queries recorded yet');
-    $('#ov-clients').innerHTML = rank(v(clients), 'clients', 'No clients recorded yet');
+    // Behind a forwarding DNS server (e.g. AD DNS) NimbusDNS only sees that
+    // server; when the collector delivers real clients, show those instead.
+    const real = v(realClients);
+    if (real && real.length) {
+      const top = Math.max(...real.map(i => i.count), 1);
+      $('#ov-clients-desc').textContent = 'AD DNS istemcileri · son 24 saat';
+      $('#ov-clients').innerHTML = `<ul class="rank">${real.slice(0, 10).map(i => `<li><a class="r-name mono" href="#/client-queries?client=${encodeURIComponent(i.name)}" title="${esc(i.name)} sorgularını göster">${esc(i.name)}</a><span class="r-val">${fmtNum(i.count)}</span><span class="r-bar" style="width:${(i.count / top) * 100}%"></span></li>`).join('')}</ul>`;
+    } else {
+      $('#ov-clients-desc').textContent = 'Most active devices';
+      $('#ov-clients').innerHTML = rank(v(clients), 'clients', 'No clients recorded yet');
+    }
     $('#ov-blocked').innerHTML = rank(v(blocked), 'blocked', 'Nothing blocked yet');
 
     const sy = v(sys) || {}, b = v(bl);
