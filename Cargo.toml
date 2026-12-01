@@ -19,7 +19,7 @@ tokio = { version = "1.54.1", features = ["full"] }
 futures-util = "0.3.34"
 
 # -- DNS (hickory - formerly trust-dns) ---------------------------------
-hickory-proto = "0.26.3"
+hickory-proto = "0.26.4"
 
 # -- TLS / DoT ----------------------------------------------------------
 rustls = "0.23.46"
@@ -34,7 +34,7 @@ tower-http = { version = "0.7.1", features = ["cors", "trace", "compression-gzip
 # -- Serialization ------------------------------------------------------
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
-toml = "1.1.8"
+toml = "1.2.3"
 
 # -- Database -----------------------------------------------------------
 rusqlite = { version = "0.43", features = ["bundled", "vtab", "series"] }
@@ -44,7 +44,7 @@ tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["json", "env-filter", "time"] }
 
 # -- CLI ----------------------------------------------------------------
-clap = { version = "4.6.7", features = ["derive", "env"] }
+clap = { version = "4.6.10", features = ["derive", "env"] }
 
 # -- System -------------------------------------------------------------
 nix = { version = "0.32", features = ["fs", "signal", "net", "socket", "uio", "poll"] }
@@ -54,21 +54,21 @@ libc = "0.2.191"
 
 # -- Error handling -----------------------------------------------------
 thiserror = "2.0.21"
-anyhow = "1.0.104"
+anyhow = "1.0.105"
 # -- Time ---------------------------------------------------------------
 chrono = { version = "0.4.45", features = ["serde"] }
 
 # -- Cryptography / Auth ------------------------------------------------
-sha2 = "0.11.1"
+sha2 = "0.11.3"
 argon2 = { version = "0.6.0", features = ["getrandom"] }
 password-hash = "0.6.1"
-uuid = { version = "1.29.0", features = ["v4", "serde"] }
+uuid = { version = "1.29.3", features = ["v4", "serde"] }
 
 # -- Data structures ----------------------------------------------------
 dashmap = "6.2.1"
 parking_lot = "0.13.0"
 # -- Regex --------------------------------------------------------------
-regex = "1.13.1"
+regex = "1.13.2"
 
 # -- HTTP client (for StevenBlack hosts fetcher) ------------------------
 # `rustls` is the only feature needed — it pulls rustls-platform-verifier for
@@ -79,7 +79,7 @@ reqwest = { version = "0.13.5", features = ["rustls"] }
 hostname = "0.4.2"
 
 # -- Networking ---------------------------------------------------------
-bytes = "1.12.1"
+bytes = "1.12.2"
 socket2 = { version = "0.6.5", features = ["all"] }
 
 # -- DHCP --------------------------------------------------------------

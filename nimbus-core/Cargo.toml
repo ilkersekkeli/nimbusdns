@@ -3,6 +3,7 @@ name = "nimbus-core"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+authors.workspace = true
 
 [lib]
 name = "nimbus_core"
@@ -20,7 +21,6 @@ toml.workspace = true
 rusqlite.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
-clap.workspace = true
 signal-hook.workspace = true
 thiserror.workspace = true
 anyhow.workspace = true
