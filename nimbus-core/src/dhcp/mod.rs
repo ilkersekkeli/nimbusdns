@@ -550,15 +550,20 @@ async fn handle_dhcp_packet(
             return;
         }
     };
-    let kind = response.opts().get(dhcproto::v4::OptionCode::MessageType);
+    let kind = match response.opts().get(dhcproto::v4::OptionCode::MessageType) {
+        Some(dhcproto::v4::DhcpOption::MessageType(t)) => format!("{:?}", t).to_uppercase(),
+        _ => "reply".to_string(),
+    };
     if let Err(e) = send_dhcp(&socket, &bytes, dest, src_ip, ifindex).await {
-        warn!("DHCP {:?} send error to {}: {}", kind, dest, e);
+        warn!("DHCP {} send error to {}: {}", kind, dest, e);
     } else {
-        info!(
-            "DHCP {:?} ip={} mac={:02x?} xid={} destination={}",
+        // Routine OFFER/ACK traffic: every Wi-Fi reconnect produces one, so
+        // at info level it drowned out everything else in the log.
+        debug!(
+            "DHCP {} ip={} mac={} xid={} destination={}",
             kind,
             response.yiaddr(),
-            response.chaddr(),
+            mac_string(response.chaddr()),
             response.xid(),
             dest
         );
@@ -656,9 +661,9 @@ fn process_dhcp_message(server: &DhcpServer, msg: &Message) -> Option<Message> {
             }
             if !server.pool.read().contains(ip) || !server.can_client_request(mac, ip) {
                 warn!(
-                    "DHCP NAK ip={} mac={:02x?} xid={} (no valid offer/lease)",
+                    "DHCP NAK ip={} mac={} xid={} (no valid offer/lease)",
                     ip,
-                    mac,
+                    mac_string(&mac),
                     msg.xid()
                 );
                 return Some(build_nak(msg, server));
@@ -673,7 +678,7 @@ fn process_dhcp_message(server: &DhcpServer, msg: &Message) -> Option<Message> {
             };
             let expires = chrono::Utc::now().timestamp() + i64::from(cfg.lease_time);
             if !server.try_commit_lease(mac, ip, expires, hostname.clone()) {
-                warn!("DHCP NAK ip={} mac={:02x?} (IP conflict)", ip, mac);
+                warn!("DHCP NAK ip={} mac={} (IP conflict)", ip, mac_string(&mac));
                 return Some(build_nak(msg, server));
             }
             server.pool.write().mark_allocated(ip);
@@ -943,6 +948,15 @@ fn reclaim_expired_locked(server: &DhcpServer) {
     }
 }
 
+/// Format a hardware address as `aa:bb:cc:dd:ee:ff` (first 6 bytes).
+fn mac_string(mac: &[u8]) -> String {
+    mac.iter()
+        .take(6)
+        .map(|b| format!("{:02x}", b))
+        .collect::<Vec<_>>()
+        .join(":")
+}
+
 /// Persist a lease to the database. Runs on the blocking pool so the tokio
 /// worker thread that processed the DHCP packet is never blocked by SQLite
 /// I/O (P2).
@@ -955,11 +969,7 @@ fn persist_lease(
 ) {
     if let Some(ref db) = server.db {
         let db = db.clone();
-        let mac_str = mac
-            .iter()
-            .map(|b| format!("{:02x}", b))
-            .collect::<Vec<_>>()
-            .join(":");
+        let mac_str = mac_string(mac);
         let ip_u32 = u32::from(ip);
         let hostname_str = hostname.clone().unwrap_or_default();
         if let Err(e) = crate::database::queries::persist_dhcp_lease(
@@ -978,11 +988,7 @@ fn persist_lease(
 fn delete_persisted_lease(server: &DhcpServer, mac: &[u8; 6]) {
     if let Some(ref db) = server.db {
         let db = db.clone();
-        let mac_str = mac
-            .iter()
-            .map(|b| format!("{:02x}", b))
-            .collect::<Vec<_>>()
-            .join(":");
+        let mac_str = mac_string(mac);
         if let Err(e) = crate::database::queries::delete_dhcp_lease(&db, &mac_str) {
             warn!("DHCP lease deletion failed for {}: {}", mac_str, e);
         }
