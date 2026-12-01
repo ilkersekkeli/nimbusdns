@@ -9,6 +9,7 @@ DNS-over-TLS server with web panel, DHCP, ad blocking, and admin auth.
 - **Web Panel** - Light and dark themes, live 24-hour activity chart, searchable query log, works on phones; no external requests
 - **DHCP Server** - Built-in DHCP with lease table and device vendor lookup
 - **Query Log** - Search by domain, client or status; block or allow a domain straight from the log
+- **Client queries behind Windows AD DNS** - A collector on the DNS server sends real client IPs to a separate "İstemci Sorguları" tab ([setup](docs/client-queries.md))
 - **Performance** - Rust, in-memory cache, batch DB writes, EDNS0, graceful shutdown
 
 ## Screenshots

@@ -5,6 +5,7 @@
 //   - Gravity database (adlist, domainlist, groups, clients)
 //   - Query database (queries, network, settings, sessions)
 
+pub mod client_queries;
 pub mod gravity;
 pub mod queries;
 pub mod schema;
@@ -240,6 +241,16 @@ pub fn run_migrations(conn: &Connection) -> Result<(), DatabaseError> {
         info!("Applied migration v4 (drop queries UNIQUE constraint)");
     }
 
+    // Migration 5: client queries imported from an upstream resolver (e.g. a
+    // Windows AD DNS server forwarding to NimbusDNS). Kept in its own table so
+    // the native query log, statistics and blocking are untouched. Purely
+    // additive: an older binary ignores the table, so rolling back is safe.
+    if current_version < 5 {
+        conn.execute_batch(schema::CLIENT_QUERIES_SCHEMA)?;
+        conn.execute("INSERT INTO schema_version (version) VALUES (5)", [])?;
+        info!("Applied migration v5 (client_queries table)");
+    }
+
     Ok(())
 }
 
@@ -267,9 +278,9 @@ mod tests {
         let version: i32 = conn
             .query_row("SELECT COALESCE(MAX(version), 0) FROM schema_version", [], |r| r.get(0))
             .unwrap();
-        assert_eq!(version, 4, "migrations must reach the current schema version");
+        assert_eq!(version, 5, "migrations must reach the current schema version");
 
-        for table in ["queries", "sessions", "message"] {
+        for table in ["queries", "sessions", "message", "client_queries"] {
             let count: i64 = conn
                 .query_row(
                     "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name=?1",
@@ -285,6 +296,41 @@ mod tests {
         let version: i32 = conn
             .query_row("SELECT COALESCE(MAX(version), 0) FROM schema_version", [], |r| r.get(0))
             .unwrap();
-        assert_eq!(version, 4);
+        assert_eq!(version, 5);
+    }
+
+    #[test]
+    fn test_migration_v5_keeps_existing_query_log() {
+        // A database written by 0.6.2 (schema v4) must keep its query log
+        // when the client_queries table is added.
+        let conn = rusqlite::Connection::open_in_memory().unwrap();
+        conn.execute_batch(
+            "CREATE TABLE schema_version (version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL DEFAULT (datetime('now')));",
+        )
+        .unwrap();
+        conn.execute_batch(schema::INITIAL_NIMBUS_SCHEMA).unwrap();
+        for v in 1..=4 {
+            conn.execute("INSERT INTO schema_version (version) VALUES (?1)", [v]).unwrap();
+        }
+        conn.execute_batch(
+            "CREATE TABLE IF NOT EXISTS sessions (sid TEXT PRIMARY KEY, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, last_used_at INTEGER, client_ip TEXT, user_agent TEXT, data BLOB);
+             INSERT INTO queries (timestamp, dbl_domain, dbl_client, dbl_type, dbl_status) VALUES (1, 'ads.example.com', '192.0.2.2', 1, 1);",
+        )
+        .unwrap();
+
+        run_migrations(&conn).unwrap();
+
+        let kept: i64 = conn
+            .query_row("SELECT COUNT(*) FROM queries WHERE dbl_status = 1", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(kept, 1, "existing query log rows must survive migration v5");
+        let has_table: i64 = conn
+            .query_row(
+                "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='client_queries'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(has_table, 1);
     }
 }

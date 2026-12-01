@@ -1,0 +1,23 @@
+<!-- TEST FIXTURE (not a real capture): Event 256 QUERY_RECEIVED. The
+     collector must skip it but still move its bookmark past it. -->
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+  <System>
+    <Provider Name="Microsoft-Windows-DNSServer" Guid="{EB79061A-A566-4698-9119-3ED2807060E7}" />
+    <EventID>256</EventID>
+    <TimeCreated SystemTime="2026-12-01T18:10:05.1200000Z" />
+    <EventRecordID>1000</EventRecordID>
+    <Channel>Microsoft-Windows-DNSServer/Analytical</Channel>
+    <Computer>DC01.corp.local</Computer>
+  </System>
+  <EventData>
+    <Data Name="TCP">0</Data>
+    <Data Name="InterfaceIP">192.0.2.2</Data>
+    <Data Name="Source">192.0.2.54</Data>
+    <Data Name="RD">1</Data>
+    <Data Name="QNAME">www.mynet.com.</Data>
+    <Data Name="QTYPE">1</Data>
+    <Data Name="XID">4660</Data>
+    <Data Name="Port">53211</Data>
+    <Data Name="Flags">256</Data>
+  </EventData>
+</Event>

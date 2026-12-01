@@ -1,0 +1,46 @@
+# =============================================================================
+# NimbusDNS + İstemci Sorguları — Coolify Docker Compose
+# =============================================================================
+# Mevcut Coolify kaynağının YAML'ını bununla DEĞİŞTİRİN (yeni kaynak açmayın):
+# aynı kaynak + aynı volume adı (nimbusdns-data) = mevcut SQLite verisi korunur.
+#
+# Öncekinden farkı:
+#   - image: ismkdc/nimbusdns:0.6.2  ->  ghcr.io/ilkersekkeli/nimbusdns:<etiket>
+#   - 8443/tcp (HTTPS, yalnızca toplayıcı için) eklendi
+#   - 3 ortam değişkeni ve /etc/nimbusdns/tls bağlaması eklendi
+#   DNS (53) ve panel (8181) eşlemeleri aynı.
+#
+# Coolify "Environment Variables":
+#   NIMBUS_IMAGE_TAG   GitHub Actions özetindeki etiket, ör. 0.6.2-8c87524
+#   NIMBUS_INGEST_KEY  openssl rand -hex 32 çıktısı (secret olarak işaretleyin)
+#
+# Sunucuda önceden: /etc/nimbusdns/tls/nimbus.crt ve nimbus.key
+#   (docs/client-queries.md bölüm 2.2)
+#
+# Geri dönüş: image satırını ismkdc/nimbusdns:0.6.2 yapıp Redeploy.
+# Volume'a dokunmayın; 0.6.2 yeni tabloyu görmezden gelir.
+
+services:
+  nimbusdns:
+    image: ghcr.io/ilkersekkeli/nimbusdns:${NIMBUS_IMAGE_TAG}
+    restart: unless-stopped
+    ports:
+      - "192.0.2.56:53:53/udp"
+      - "192.0.2.56:53:53/tcp"
+      - "192.0.2.56:8181:80/tcp"
+      - "192.0.2.56:8443:8443/tcp"
+    environment:
+      NIMBUS_INGEST_KEY: ${NIMBUS_INGEST_KEY}
+      # DHCP kapalı kalsın (nimbus.toml'daki ayardan bağımsız)
+      NIMBUS_dhcp_enabled: "false"
+      # Konteyner içi portlar: 80 = panel (dışarıda 8181), 8443 = HTTPS
+      NIMBUS_webserver_port: "80o,8443os"
+      NIMBUS_webserver_tls_cert: /etc/nimbusdns/tls/nimbus.crt
+      NIMBUS_webserver_tls_key: /etc/nimbusdns/tls/nimbus.key
+    volumes:
+      - /etc/nimbusdns/nimbus.toml:/etc/nimbusdns/nimbus.toml
+      - /etc/nimbusdns/tls:/etc/nimbusdns/tls:ro
+      - nimbusdns-data:/var/lib/nimbusdns
+
+volumes:
+  nimbusdns-data:

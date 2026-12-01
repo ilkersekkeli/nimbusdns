@@ -712,6 +712,12 @@ impl Config {
             ["webserver", "port"] => {
                 self.webserver.ports = value.split(',').map(|s| s.trim().to_string()).collect();
             }
+            ["webserver", "tls", "cert"] => {
+                self.webserver.tls_cert = Some(PathBuf::from(value));
+            }
+            ["webserver", "tls", "key"] => {
+                self.webserver.tls_key = Some(PathBuf::from(value));
+            }
             ["dhcp", "enabled"] => {
                 self.dhcp.enabled = parse_bool_env(value)?;
             }
@@ -972,6 +978,18 @@ mod tests {
                 hostname: "dns.google".into(),
             }
         );
+    }
+
+    #[test]
+    fn test_env_sets_webserver_tls_paths() {
+        let mut cfg = Config::default();
+        cfg.set_from_env("webserver_port", "80o,8443os").unwrap();
+        cfg.set_from_env("webserver_tls_cert", "/certs/nimbus.crt").unwrap();
+        cfg.set_from_env("webserver_tls_key", "/certs/nimbus.key").unwrap();
+        assert_eq!(cfg.webserver.http_port(), 80);
+        assert!(cfg.webserver.parsed_ports().contains(&WebPort::Https(8443)));
+        assert_eq!(cfg.webserver.tls_cert, Some(PathBuf::from("/certs/nimbus.crt")));
+        assert_eq!(cfg.webserver.tls_key, Some(PathBuf::from("/certs/nimbus.key")));
     }
 
     #[test]

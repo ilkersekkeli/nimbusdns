@@ -1,0 +1,9 @@
+{
+  "ServerUrl": "https://192.0.2.56:8443",
+  "CertificateThumbprint": "",
+  "LogName": "Microsoft-Windows-DNSServer/Analytical",
+  "SourceName": "DC01",
+  "BatchSize": 500,
+  "PollSeconds": 5,
+  "RotateAtPercent": 80
+}

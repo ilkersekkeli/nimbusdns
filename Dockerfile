@@ -7,6 +7,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY . .
+# Optional: repository and commit the panel's collector install command pins to
+ARG NIMBUS_GIT_REPO=""
+ARG NIMBUS_GIT_SHA=""
+ENV NIMBUS_GIT_REPO=$NIMBUS_GIT_REPO NIMBUS_GIT_SHA=$NIMBUS_GIT_SHA
 RUN cargo build --locked --release --bin nimbusdns
 
 FROM gcr.io/distroless/cc-debian13

@@ -1,0 +1,42 @@
+<!-- TEST FIXTURE, not a capture from a real server. Built from the documented
+     field list of DNS Server analytic Event 257 (RESPONSE_SUCCESS). Replace or
+     extend with real `Get-WinEvent ... | % ToXml()` output once available.
+     Zone "..Cache": answered from the AD DNS cache. SystemTime uses 9
+     fractional digits as Windows sometimes writes. -->
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+  <System>
+    <Provider Name="Microsoft-Windows-DNSServer" Guid="{EB79061A-A566-4698-9119-3ED2807060E7}" />
+    <EventID>257</EventID>
+    <Version>0</Version>
+    <Level>4</Level>
+    <Task>1</Task>
+    <Opcode>0</Opcode>
+    <Keywords>0x8000000000000001</Keywords>
+    <TimeCreated SystemTime="2026-12-01T18:10:05.123456700Z" />
+    <EventRecordID>1001</EventRecordID>
+    <Correlation />
+    <Execution ProcessID="2468" ThreadID="3456" />
+    <Channel>Microsoft-Windows-DNSServer/Analytical</Channel>
+    <Computer>DC01.corp.local</Computer>
+    <Security UserID="S-1-5-18" />
+  </System>
+  <EventData>
+    <Data Name="TCP">0</Data>
+    <Data Name="InterfaceIP">192.0.2.2</Data>
+    <Data Name="Destination">192.0.2.54</Data>
+    <Data Name="AA">0</Data>
+    <Data Name="AD">0</Data>
+    <Data Name="QNAME">www.mynet.com.</Data>
+    <Data Name="QTYPE">1</Data>
+    <Data Name="XID">4660</Data>
+    <Data Name="DNSSEC">0</Data>
+    <Data Name="RCODE">0</Data>
+    <Data Name="Port">53211</Data>
+    <Data Name="Flags">33152</Data>
+    <Data Name="Scope">Default</Data>
+    <Data Name="Zone">..Cache</Data>
+    <Data Name="PolicyName">NULL</Data>
+    <Data Name="PacketData">0x1234818000010001000000000377777705</Data>
+    <Data Name="AdditionalInfo">VirtualizationInstance:.</Data>
+  </EventData>
+</Event>

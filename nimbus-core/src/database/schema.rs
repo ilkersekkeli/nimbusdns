@@ -83,6 +83,26 @@ CREATE TABLE IF NOT EXISTS nimbus (
 -- This is managed separately by gravity-db
 ";
 
+/// Client queries imported from an upstream resolver (migration v5).
+/// `event_key` is the sender's stable per-event identifier; its UNIQUE
+/// constraint makes re-sent batches idempotent.
+pub const CLIENT_QUERIES_SCHEMA: &str = "
+CREATE TABLE IF NOT EXISTS client_queries (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    event_key TEXT NOT NULL UNIQUE,
+    timestamp INTEGER NOT NULL,
+    client TEXT NOT NULL,
+    domain TEXT NOT NULL,
+    query_type INTEGER NOT NULL,
+    source TEXT,
+    received_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_client_queries_timestamp ON client_queries(timestamp);
+CREATE INDEX IF NOT EXISTS idx_client_queries_client ON client_queries(client);
+CREATE INDEX IF NOT EXISTS idx_client_queries_domain ON client_queries(domain);
+";
+
 /// Gravity database schema
 pub const GRAVITY_SCHEMA: &str = "
 CREATE TABLE IF NOT EXISTS group_table (

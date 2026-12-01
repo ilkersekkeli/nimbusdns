@@ -37,7 +37,7 @@ pub struct BlockedQuery {
 
 /// Query database manager
 pub struct QueryDb {
-    conn: SafeConnection,
+    pub(crate) conn: SafeConnection,
 }
 
 impl QueryDb {

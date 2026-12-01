@@ -620,6 +620,158 @@ pages.queries = {
   },
 };
 
+// Collector setup dialog ──────────────────────────────────────────────────────
+// Shows a one-line install command with a single-use pairing code (never the
+// key itself). The server only offers it over HTTPS with a panel password.
+const collectorSetup = {
+  async open() {
+    const st = await api('/api/ingest/status');
+    if (st.blocker) return this.blocked(st);
+    const d = await api('/api/ingest/setup', { method: 'POST' });
+    this.show(d, st);
+  },
+  blocked(st) {
+    const httpsUrl = st.https_port ? `https://${location.hostname}:${st.https_port}/#/client-queries` : null;
+    const msg = {
+      password: 'Önce panel şifresi belirleyin (<a href="#/settings">Ayarlar</a>). Şifresiz panelde kurulum komutu gösterilmez.',
+      https_off: 'NimbusDNS\'te HTTPS kapalı. 8443 portu ve sertifika tanımlanınca kurulum buradan yapılabilir.',
+      not_https: 'Kurulum komutu güvenlik için yalnızca HTTPS ile açılan panelde gösterilir.'
+        + (httpsUrl ? ` Paneli <a href="${esc(httpsUrl)}">${esc(httpsUrl)}</a> adresinden açıp tekrar deneyin (tarayıcı sertifika uyarısı verirse parmak izini kontrol edip devam edin).` : ''),
+    }[st.blocker] || esc(st.blocker);
+    this.modal(`<h2 id="m-title">Toplayıcıyı kur</h2><p>${msg}</p>`
+      + (st.fingerprint ? `<p class="hint">Sertifika parmak izi (SHA-256):<br><span class="mono" style="word-break:break-all">${esc(st.fingerprint)}</span></p>` : ''), false);
+  },
+  show(d, st) {
+    const mins = Math.max(1, Math.round((d.expires_at - Date.now() / 1000) / 60));
+    this.modal(`
+      <h2 id="m-title">Toplayıcıyı kur</h2>
+      <p>Windows DNS sunucusunda PowerShell'i <b>Yönetici olarak</b> açın ve bu komutu yapıştırın:</p>
+      <pre class="mono" id="cs-cmd" style="white-space:pre-wrap;word-break:break-all;background:var(--bg-sunken, rgba(127,127,127,.12));padding:10px;border-radius:8px;font-size:12px;max-height:180px;overflow:auto">${esc(d.command)}</pre>
+      <p class="hint">Komuttaki eşleştirme kodu <b>tek kullanımlıktır</b> ve <b>${mins} dakika</b> geçerlidir; anahtarın kendisi gösterilmez. Kurulum sertifikayı bu parmak iziyle doğrular:<br><span class="mono" style="word-break:break-all">${esc(d.fingerprint)}</span></p>
+      <p class="hint">İndirilen betik: <span class="mono">${esc(d.source)}</span></p>
+      ${st.from_env ? '<p class="hint">Anahtar <span class="mono">NIMBUS_INGEST_KEY</span> ile tanımlı; yenilemek için orada değiştirin.</p>' : ''}`, true, !st.from_env);
+  },
+  modal(html, copy, rotate) {
+    const wrap = document.createElement('div');
+    wrap.className = 'modal-backdrop';
+    wrap.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-title" style="max-width:640px">
+      <div class="m-body">${html}</div>
+      <div class="m-foot">
+        ${rotate ? '<button class="btn btn-danger" data-r="rotate" style="margin-right:auto">Anahtarı yenile</button>' : ''}
+        <button class="btn" data-r="close">Kapat</button>
+        ${copy ? `<button class="btn btn-primary" data-r="copy">${icon('check')}Komutu kopyala</button>` : ''}
+      </div></div>`;
+    const done = () => { document.removeEventListener('keydown', onKey); wrap.remove(); };
+    const onKey = e => { if (e.key === 'Escape') done(); };
+    wrap.addEventListener('click', async e => {
+      if (e.target === wrap) return done();
+      const b = e.target.closest('[data-r]');
+      if (!b) return;
+      if (b.dataset.r === 'close') return done();
+      if (b.dataset.r === 'copy') {
+        const text = $('#cs-cmd', wrap).textContent;
+        try { await navigator.clipboard.writeText(text); toast('Komut kopyalandı'); }
+        catch { const r = document.createRange(); r.selectNodeContents($('#cs-cmd', wrap)); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast('Komutu seçtim; Ctrl+C ile kopyalayın', 'info'); }
+      }
+      if (b.dataset.r === 'rotate') {
+        done();
+        const ok = await confirmDialog({
+          title: 'Anahtar yenilensin mi?',
+          message: 'Kurulu toplayıcılar yeni anahtarla tekrar eşleştirilene kadar kayıt gönderemez (kayıtları kaybolmaz, bekler).',
+          confirm: 'Anahtarı yenile', danger: true,
+        });
+        if (!ok) return;
+        try { await api('/api/ingest/rotate', { method: 'POST' }); toast('Anahtar yenilendi; toplayıcıyı yeni komutla tekrar kurun'); await collectorSetup.open(); }
+        catch (err) { toast(err.message, 'error'); }
+      }
+    });
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(wrap);
+    $('[data-r="close"]', wrap).focus();
+  },
+};
+
+// Client queries (imported from an upstream resolver, e.g. AD DNS) ─────────────
+// These rows come from a collector on the resolver the clients actually use.
+// They carry no NimbusDNS verdict: blocking status lives in the Query log and
+// is deliberately not matched to these rows by domain and time.
+pages['client-queries'] = {
+  title: 'İstemci Sorguları', sub: 'AD DNS üzerinden gelen gerçek istemci sorguları',
+  limit: 50,
+  render(params) {
+    this.f = { client: params.get('client') || '', domain: params.get('domain') || '', offset: 0 };
+    return `
+      <div id="cq-banner"></div>
+      <div class="card">
+        <div class="card-head">
+          <div class="toolbar" style="flex:1">
+            <div class="input-group" style="width:200px">${icon('device')}<input class="input mono" id="cq-client" placeholder="İstemci IP" value="${esc(this.f.client)}" autocomplete="off" spellcheck="false" aria-label="İstemci IP"></div>
+            <div class="input-group grow">${icon('search')}<input class="input" id="cq-domain" placeholder="Alan adı ara" value="${esc(this.f.domain)}" autocomplete="off" spellcheck="false" aria-label="Alan adı"></div>
+          </div>
+          <div class="toolbar">
+            <button class="btn" data-act="cq-setup" data-busy="Hazırlanıyor…">${icon('key')}Toplayıcıyı kur</button>
+            <button class="btn btn-icon" data-act="cq-refresh" aria-label="Yenile" title="Yenile">${icon('refresh')}</button>
+          </div>
+        </div>
+        <div id="cq-body">${skeletonRows(8)}</div>
+        <div class="card-foot" id="cq-foot" hidden></div>
+      </div>
+      <p class="hint" style="margin-top:10px">Kaynak: Windows DNS Analytical günlüğü (Event 257). Engelleme durumu NimbusDNS <a href="#/queries">sorgu günlüğünde</a> görünür; bu kayıtlarla eşleştirilmez.</p>`;
+  },
+  async mount() {
+    const reload = debounce(() => { this.f.offset = 0; this.load(); }, 300);
+    $('#cq-client').addEventListener('input', e => { this.f.client = e.target.value.trim(); reload(); });
+    $('#cq-domain').addEventListener('input', e => { this.f.domain = e.target.value.trim(); reload(); });
+    await this.load();
+    // Refresh the first page while it is being watched.
+    this.timer = setInterval(() => { if (!document.hidden && this.f.offset === 0) this.load(true); }, 15000);
+  },
+  unmount() { clearInterval(this.timer); },
+  async load(quiet) {
+    const q = new URLSearchParams({ limit: this.limit, offset: this.f.offset });
+    if (this.f.client) q.set('client', this.f.client);
+    if (this.f.domain) q.set('domain', this.f.domain);
+    const body = $('#cq-body'), foot = $('#cq-foot');
+    try {
+      const d = await api('/api/client-queries?' + q);
+      if (!$('#cq-body')) return; // navigated away
+      $('#cq-banner').innerHTML = d.ingest_enabled ? '' :
+        `<div class="banner warn">${icon('alert')}<div class="grow"><b>Henüz toplayıcı yok.</b> Windows DNS sunucusuna kurmak için <b>Toplayıcıyı kur</b> düğmesini kullanın.</div></div>`;
+      const rows = d.entries || [];
+      this.total = d.total || 0;
+      if (!rows.length) {
+        const filtered = this.f.client || this.f.domain;
+        body.innerHTML = emptyState('users', filtered ? 'Eşleşen sorgu yok' : 'Henüz istemci sorgusu yok',
+          filtered ? 'Farklı bir IP veya alan adı deneyin.' : 'Windows DNS sunucusundaki toplayıcı kayıt gönderdiğinde burada görünür.');
+        foot.hidden = true;
+        return;
+      }
+      body.innerHTML = `<div class="table-wrap"><table class="table">
+        <thead><tr><th class="hide-sm">Zaman</th><th>İstemci IP</th><th>Alan adı</th><th class="hide-sm">Tür</th><th class="hide-sm">Kaynak</th></tr></thead>
+        <tbody>${rows.map(r => `<tr>
+            <td class="num hide-sm" title="${esc(fmtTime(r.timestamp))}" style="white-space:nowrap">${esc(tf.format(new Date(r.timestamp * 1000)))}<div class="cell-sub">${esc(fmtAgo(r.timestamp))}</div></td>
+            <td class="mono" style="white-space:nowrap"><a href="#/client-queries?client=${encodeURIComponent(r.client)}">${esc(r.client)}</a></td>
+            <td><div class="cell-domain mono" title="${esc(r.domain)}"><a href="#/client-queries?domain=${encodeURIComponent(r.domain)}">${esc(r.domain)}</a></div><div class="cell-sub show-sm" title="${esc(fmtTime(r.timestamp))}">${esc(tf.format(new Date(r.timestamp * 1000)))} · ${esc(qtype(r.query_type))}</div></td>
+            <td class="hide-sm"><span class="tag">${esc(qtype(r.query_type))}</span></td>
+            <td class="mono hide-sm">${esc(r.source || '—')}</td>
+          </tr>`).join('')}</tbody></table></div>`;
+      foot.hidden = false;
+      foot.innerHTML = `<span class="muted">En yeni önce</span>${pager(this.f.offset, this.limit, this.total, 'cq-page')}`;
+    } catch (e) {
+      if (quiet) return;
+      if (body) body.innerHTML = errorState(e, 'cq-refresh');
+      if (foot) foot.hidden = true;
+    }
+  },
+  actions: {
+    async 'cq-setup'(el) {
+      try { await withBusy(el, () => collectorSetup.open()); } catch (e) { toast(e.message, 'error'); }
+    },
+    'cq-refresh'() { pages['client-queries'].load(); },
+    'cq-page'(el) { const p = pages['client-queries']; p.f.offset = Math.max(0, p.f.offset + Number(el.dataset.dir) * p.limit); p.load(); },
+  },
+};
+
 // Blocklists ──────────────────────────────────────────────────────────────────
 pages.blocklists = {
   title: 'Blocklists', sub: 'Domains filtered for every device on the network',
@@ -1199,7 +1351,7 @@ pages.settings = {
 // ── App shell, routing, auth ────────────────────────────────────────────────
 
 const NAV = [
-  { group: 'Monitor', items: [['overview', 'Overview', 'overview'], ['queries', 'Query log', 'log']] },
+  { group: 'Monitor', items: [['overview', 'Overview', 'overview'], ['queries', 'Query log', 'log'], ['client-queries', 'İstemci Sorguları', 'users']] },
   { group: 'Filtering', items: [['blocklists', 'Blocklists', 'shield'], ['rules', 'Allow & deny', 'rules']] },
   { group: 'Network', items: [['upstreams', 'Upstream DNS', 'globe'], ['dhcp', 'DHCP', 'network']] },
   { group: 'System', items: [['settings', 'Settings', 'settings']] },

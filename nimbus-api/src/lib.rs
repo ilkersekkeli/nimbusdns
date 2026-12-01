@@ -29,6 +29,15 @@ use nimbus_core::AppState;
 use nimbus_core::DnsHandle;
 
 mod auth;
+mod ingest;
+mod ingest_keys;
+mod tls;
+
+/// Path of the client query ingest endpoint. It is authenticated with its own
+/// key (see `ingest`), not with an admin session.
+const INGEST_PATH: &str = "/api/ingest/client-queries";
+/// Collector pairing: exchanges a single-use code for the key (HTTPS only).
+const PAIR_PATH: &str = "/api/ingest/pair";
 
 /// Shared application state accessible from API handlers
 pub struct ApiState {
@@ -59,6 +68,9 @@ pub async fn serve(
     shutdown_rx: watch::Receiver<bool>,
 ) -> anyhow::Result<DnsHandle> {
     let api_state = Arc::new(ApiState::new());
+    // Generated collector key lives next to the query database (data volume)
+    let key_file = state.config.read().database.nimbus_db.parent()
+        .map(|dir| dir.join(ingest_keys::KEY_FILE_NAME));
 
     let internal_state = Arc::new(InternalState {
         app_state: state.clone(),
@@ -68,10 +80,28 @@ pub async fn serve(
             60, // 1-minute window
         )),
         session_cache: auth::SessionCache::new(),
+        ingest: Arc::new(ingest_keys::IngestKeys::load(ingest::key_from_env(), key_file)),
+        tls_fingerprint: Arc::new(std::sync::OnceLock::new()),
     });
 
-    // -- Build router -----------------------------------------------------
-    let app = Router::new()
+    let app = build_router(internal_state.clone());
+
+    // Bind and serve - use configured port, listen on all interfaces
+    let bind_port = state.config.read().webserver.http_port();
+    let addr = SocketAddr::from(([0, 0, 0, 0], bind_port));
+    let listener = tokio::net::TcpListener::bind(addr).await?;
+    info!("API server listening on {}", addr);
+
+    // Optional HTTPS listeners ("NNNNos" ports + tls-cert / tls-key)
+    spawn_tls_servers(&internal_state, &app, &shutdown_rx).await;
+
+    serve_rest(app, listener, internal_state, shutdown_rx);
+    Ok(DnsHandle::new())
+}
+
+/// Build the API + web panel router.
+fn build_router(internal_state: Arc<InternalState>) -> Router {
+    Router::new()
         // Web panel (public, embedded SPA)
         .route("/", get(web_root))
         .route("/{*path}", get(web_static))
@@ -130,6 +160,14 @@ pub async fn serve(
         .route("/api/queries/suggestions", get(get_queries_suggestions))
         .route("/api/history", get(get_history))
 
+        // Client queries imported from an upstream resolver (e.g. AD DNS)
+        .route("/api/client-queries", get(get_client_queries))
+        .route(INGEST_PATH, post(post_ingest_client_queries))
+        .route(PAIR_PATH, post(post_ingest_pair))
+        .route("/api/ingest/status", get(get_ingest_status))
+        .route("/api/ingest/setup", post(post_ingest_setup))
+        .route("/api/ingest/rotate", post(post_ingest_rotate))
+
         // Network
         .route("/api/network", get(get_network))
 
@@ -157,18 +195,20 @@ pub async fn serve(
 
         .layer(AuthLayer::new(internal_state.clone()))
         .layer(tower_http::cors::CorsLayer::permissive())
-        .with_state(internal_state.clone());
+        .with_state(internal_state)
+}
 
-    // Bind and serve - use configured port, listen on all interfaces
-    let bind_port = state.config.read().webserver.http_port();
-    let addr = SocketAddr::from(([0, 0, 0, 0], bind_port));
-    let listener = tokio::net::TcpListener::bind(addr).await?;
-    info!("API server listening on {}", addr);
-
+/// Run the plain-HTTP server and the hourly cleanup task.
+fn serve_rest(
+    app: Router,
+    listener: tokio::net::TcpListener,
+    internal_state: Arc<InternalState>,
+    shutdown_rx: watch::Receiver<bool>,
+) {
     // Clone shutdown receiver for the cleanup task
     let cleanup_shutdown = shutdown_rx.clone();
-    // Clone internal state for the cleanup task (Arc clone — has session_cache)
-    let cleanup_state = internal_state.clone();
+    // Internal state for the cleanup task (has session_cache)
+    let cleanup_state = internal_state;
 
     tokio::spawn(async move {
         axum::serve(listener, app)
@@ -215,6 +255,17 @@ pub async fn serve(
                             tracing::warn!("Query retention cleanup error: {}", e);
                         }
                     }
+                    // Imported client queries follow the same retention period
+                    if retention > 0 {
+                        let db = cleanup_state.app_state.database.nimbus_db.clone();
+                        if let Err(e) = tokio::task::spawn_blocking(move || db.delete_old_client_queries(retention as i64))
+                            .await
+                            .map_err(|e| e.to_string())
+                            .and_then(|r| r.map_err(|e| e.to_string()))
+                        {
+                            tracing::warn!("Client query retention cleanup error: {}", e);
+                        }
+                    }
                     // Clean stale overTime client histories
                     cleanup_state.app_state.over_time.cleanup_stale_clients();
                 }
@@ -225,8 +276,67 @@ pub async fn serve(
             }
         }
     });
+}
 
-    Ok(DnsHandle::new())
+/// Serve `app` over TLS on every HTTPS port in `webserver.ports`.
+/// Misconfiguration is logged and skipped; plain HTTP keeps working.
+async fn spawn_tls_servers(internal: &Arc<InternalState>, app: &Router, shutdown_rx: &watch::Receiver<bool>) {
+    let (ports, cert, key) = {
+        let cfg = internal.app_state.config.read();
+        let ports: Vec<u16> = cfg.webserver.parsed_ports().iter()
+            .filter(|p| p.is_tls())
+            .map(|p| p.port())
+            .collect();
+        (ports, cfg.webserver.tls_cert.clone(), cfg.webserver.tls_key.clone())
+    };
+    if ports.is_empty() {
+        return;
+    }
+    let (Some(cert), Some(key)) = (cert, key) else {
+        tracing::warn!("HTTPS port(s) {:?} configured but tls-cert / tls-key are not set; HTTPS disabled", ports);
+        return;
+    };
+    let config = match tls::load_server_config(&cert, &key) {
+        Ok((c, fingerprint)) => {
+            let _ = internal.tls_fingerprint.set(fingerprint);
+            Arc::new(c)
+        }
+        Err(e) => {
+            tracing::error!("HTTPS disabled: {}", e);
+            return;
+        }
+    };
+    // Requests that arrived over TLS carry this marker; collector setup and
+    // pairing are refused without it.
+    let app = app.clone().layer(axum::Extension(ViaTls));
+    for port in ports {
+        let addr = SocketAddr::from(([0, 0, 0, 0], port));
+        let tcp = match tokio::net::TcpListener::bind(addr).await {
+            Ok(l) => l,
+            Err(e) => {
+                tracing::error!("HTTPS: cannot bind {}: {}", addr, e);
+                continue;
+            }
+        };
+        let listener = match tls::TlsListener::spawn(tcp, config.clone()) {
+            Ok(l) => l,
+            Err(e) => {
+                tracing::error!("HTTPS: listener on {} failed: {}", addr, e);
+                continue;
+            }
+        };
+        info!("HTTPS API server listening on {}", addr);
+        let app = app.clone();
+        let mut rx = shutdown_rx.clone();
+        tokio::spawn(async move {
+            axum::serve(listener, app)
+                .with_graceful_shutdown(async move {
+                    rx.changed().await.ok();
+                })
+                .await
+                .ok();
+        });
+    }
 }
 
 // =============================================================================
@@ -240,7 +350,15 @@ struct InternalState {
     auth_rate_limiter: Arc<auth::AuthRateLimiter>,
     /// In-memory session cache (avoids SQLite on every authenticated request)
     session_cache: auth::SessionCache,
+    /// Collector key, pairing codes and ingest rate limit
+    ingest: Arc<ingest_keys::IngestKeys>,
+    /// SHA-256 of the HTTPS certificate (set when HTTPS is serving)
+    tls_fingerprint: Arc<std::sync::OnceLock<String>>,
 }
+
+/// Request extension added by the HTTPS listeners.
+#[derive(Clone, Copy)]
+struct ViaTls;
 
 // =============================================================================
 // API Response helpers
@@ -374,8 +492,10 @@ where
 
             // Only protect /api/* endpoints (web panel is public)
             // Skip auth for /api/auth/* and public info endpoints
+            // The ingest endpoint checks its own key in the handler.
             if path.starts_with("/api/") && !path.starts_with("/api/auth/") && path != "/api/auth"
-                && path != "/api/info" && path != "/api/version" && path != "/api/health" {
+                && path != "/api/info" && path != "/api/version" && path != "/api/health"
+                && path != INGEST_PATH && path != PAIR_PATH {
                 let password_hash = &state.app_state.config.read().webserver.password_hash;
                 if auth::is_auth_enabled(password_hash) {
                     let sid = match auth::extract_sid_from_headers(req.headers()) {
@@ -750,6 +870,214 @@ async fn get_queries(
         "limit": limit,
         "offset": offset,
     })))
+}
+
+/// Query parameters for /api/client-queries
+#[derive(Debug, Default, serde::Deserialize)]
+pub struct ClientQueriesParams {
+    pub client: Option<String>,
+    pub domain: Option<String>,
+    pub qtype: Option<i32>,
+    pub from: Option<i64>,
+    pub until: Option<i64>,
+    pub limit: Option<i64>,
+    pub offset: Option<i64>,
+}
+
+/// GET /api/client-queries - client queries imported from an upstream
+/// resolver, newest first. Filter by client IP (exact, or prefix) and domain.
+async fn get_client_queries(
+    State(state): State<Arc<InternalState>>,
+    Query(params): Query<ClientQueriesParams>,
+) -> Result<(StatusCode, Json<serde_json::Value>), (StatusCode, Json<serde_json::Value>)> {
+    let filter = nimbus_core::database::client_queries::ClientQueryFilter {
+        client: params.client,
+        domain: params.domain,
+        query_type: params.qtype,
+        from: params.from,
+        until: params.until,
+        limit: params.limit.unwrap_or(100).clamp(1, 1000),
+        offset: params.offset.unwrap_or(0).max(0),
+    };
+    let (limit, offset) = (filter.limit, filter.offset);
+    let db = state.app_state.database.nimbus_db.clone();
+    let (entries, total) = db_blocking(move || db.get_client_queries(&filter))
+        .await
+        .map_err(|e| api_err(StatusCode::INTERNAL_SERVER_ERROR, &e))?;
+    Ok(api_ok(serde_json::json!({
+        "entries": entries,
+        "total": total,
+        "limit": limit,
+        "offset": offset,
+        "ingest_enabled": state.ingest.current().is_some(),
+    })))
+}
+
+/// POST /api/ingest/client-queries - batch import from a collector.
+/// The body is parsed only after the key check, so unauthenticated callers
+/// learn nothing about the expected payload.
+async fn post_ingest_client_queries(
+    State(state): State<Arc<InternalState>>,
+    headers: axum::http::HeaderMap,
+    body: axum::body::Bytes,
+) -> Result<(StatusCode, Json<serde_json::Value>), (StatusCode, Json<serde_json::Value>)> {
+    let current_key = state.ingest.current();
+    ingest::check_key(&headers, current_key.as_deref())
+        .map_err(|(status, msg)| api_err(status, msg))?;
+
+    let batch: ingest::IngestBatch = serde_json::from_slice(&body)
+        .map_err(|e| api_err(StatusCode::BAD_REQUEST, &format!("Invalid JSON: {}", e)))?;
+    if batch.events.len() > ingest::MAX_EVENTS_PER_BATCH {
+        return Err(api_err(
+            StatusCode::PAYLOAD_TOO_LARGE,
+            &format!("At most {} events per request", ingest::MAX_EVENTS_PER_BATCH),
+        ));
+    }
+
+    let source = ingest::clean_source(batch.source.as_deref());
+    let now = chrono::Utc::now().timestamp();
+    let received = batch.events.len();
+    let mut rows = Vec::with_capacity(received);
+    let mut rejected = 0usize;
+    for event in &batch.events {
+        match ingest::validate_event(event, source.as_deref(), now) {
+            Ok(row) => rows.push(row),
+            Err(reason) => {
+                rejected += 1;
+                tracing::debug!("Rejected client query event {:?}: {}", event.id, reason);
+            }
+        }
+    }
+    let valid = rows.len();
+    // Bound how fast a key holder can grow the table. The collector keeps its
+    // bookmark on 429 and retries, so nothing is lost.
+    if !state.ingest.allow_events(received as u64, now) {
+        return Err(api_err(StatusCode::TOO_MANY_REQUESTS, "Ingest rate limit reached, retry later"));
+    }
+    let db = state.app_state.database.nimbus_db.clone();
+    let inserted = db_blocking(move || db.insert_client_queries(&rows))
+        .await
+        .map_err(|e| api_err(StatusCode::INTERNAL_SERVER_ERROR, &e))?;
+    if rejected > 0 {
+        tracing::warn!("Client query ingest from {:?}: {} of {} events rejected", source, rejected, received);
+    }
+    Ok(api_ok(serde_json::json!({
+        "received": received,
+        "inserted": inserted,
+        "duplicates": valid - inserted,
+        "rejected": rejected,
+    })))
+}
+
+/// Why collector setup is not available on this request, if it is not.
+/// Setup reveals a pairing code that unlocks the collector key, so it needs a
+/// panel password (otherwise anyone on the network is "logged in") and an
+/// HTTPS connection (otherwise the code crosses the network in clear text).
+fn collector_setup_blocker(state: &InternalState, via_tls: bool) -> Option<&'static str> {
+    let password_hash = state.app_state.config.read().webserver.password_hash.clone();
+    if !auth::is_auth_enabled(&password_hash) {
+        return Some("password");
+    }
+    if state.tls_fingerprint.get().is_none() {
+        return Some("https_off");
+    }
+    if !via_tls {
+        return Some("not_https");
+    }
+    None
+}
+
+/// GET /api/ingest/status - what the panel needs to offer collector setup.
+async fn get_ingest_status(
+    State(state): State<Arc<InternalState>>,
+    req: Request,
+) -> (StatusCode, Json<serde_json::Value>) {
+    let via_tls = req.extensions().get::<ViaTls>().is_some();
+    let https_port = state.app_state.config.read().webserver.parsed_ports().iter()
+        .find(|p| p.is_tls())
+        .map(|p| p.port());
+    api_ok(serde_json::json!({
+        "enabled": state.ingest.current().is_some(),
+        "from_env": state.ingest.is_from_env(),
+        "https_port": https_port,
+        "fingerprint": state.tls_fingerprint.get(),
+        "blocker": collector_setup_blocker(&state, via_tls),
+    }))
+}
+
+/// POST /api/ingest/setup - create (if needed) the collector key and a
+/// single-use pairing code, and return the one-line install command.
+async fn post_ingest_setup(
+    State(state): State<Arc<InternalState>>,
+    req: Request,
+) -> Result<(StatusCode, Json<serde_json::Value>), (StatusCode, Json<serde_json::Value>)> {
+    let via_tls = req.extensions().get::<ViaTls>().is_some();
+    if let Some(blocker) = collector_setup_blocker(&state, via_tls) {
+        return Err(api_err(StatusCode::FORBIDDEN, blocker));
+    }
+    let host = req.headers().get(axum::http::header::HOST)
+        .and_then(|v| v.to_str().ok())
+        .and_then(ingest_keys::host_from_header)
+        .ok_or_else(|| api_err(StatusCode::BAD_REQUEST, "Invalid Host header"))?;
+    let port = req.headers().get(axum::http::header::HOST)
+        .and_then(|v| v.to_str().ok())
+        .and_then(|h| h.rsplit_once(':'))
+        .and_then(|(_, p)| p.parse::<u16>().ok())
+        .unwrap_or(443);
+    let keys = state.ingest.clone();
+    db_blocking(move || keys.ensure())
+        .await
+        .map_err(|e| api_err(StatusCode::INTERNAL_SERVER_ERROR, &e))?;
+    let now = chrono::Utc::now().timestamp();
+    let (code, expires_at) = state.ingest.new_pairing_code(now);
+    let fingerprint = state.tls_fingerprint.get().cloned().unwrap_or_default();
+    let (repo, git_ref) = ingest_keys::collector_source();
+    let command = ingest_keys::collector_command(&repo, &git_ref, &host, port, &fingerprint, &code);
+    Ok(api_ok(serde_json::json!({
+        "command": command,
+        "expires_at": expires_at,
+        "server": format!("https://{}:{}", host, port),
+        "fingerprint": fingerprint,
+        "source": format!("{}@{}", repo, git_ref),
+    })))
+}
+
+/// POST /api/ingest/rotate - replace the collector key (HTTPS + password).
+async fn post_ingest_rotate(
+    State(state): State<Arc<InternalState>>,
+    req: Request,
+) -> Result<(StatusCode, Json<serde_json::Value>), (StatusCode, Json<serde_json::Value>)> {
+    let via_tls = req.extensions().get::<ViaTls>().is_some();
+    if let Some(blocker) = collector_setup_blocker(&state, via_tls) {
+        return Err(api_err(StatusCode::FORBIDDEN, blocker));
+    }
+    let keys = state.ingest.clone();
+    db_blocking(move || keys.rotate())
+        .await
+        .map_err(|e| api_err(StatusCode::CONFLICT, &e))?;
+    Ok(api_ok(serde_json::json!({ "status": "rotated" })))
+}
+
+/// POST /api/ingest/pair - collector installer exchanges a pairing code for
+/// the key. HTTPS only; no session (the code is the credential).
+async fn post_ingest_pair(
+    State(state): State<Arc<InternalState>>,
+    req: Request,
+) -> Result<(StatusCode, Json<serde_json::Value>), (StatusCode, Json<serde_json::Value>)> {
+    if req.extensions().get::<ViaTls>().is_none() {
+        return Err(api_err(StatusCode::FORBIDDEN, "Pairing is only available over HTTPS"));
+    }
+    let body = axum::body::to_bytes(req.into_body(), 4096)
+        .await
+        .map_err(|_| api_err(StatusCode::BAD_REQUEST, "Invalid body"))?;
+    let code = serde_json::from_slice::<serde_json::Value>(&body)
+        .ok()
+        .and_then(|v| v.get("code").and_then(|c| c.as_str()).map(str::to_string))
+        .unwrap_or_default();
+    match state.ingest.redeem(&code, chrono::Utc::now().timestamp()) {
+        Some(key) => Ok(api_ok(serde_json::json!({ "key": &*key }))),
+        None => Err(api_err(StatusCode::UNAUTHORIZED, "Invalid or expired pairing code")),
+    }
 }
 
 /// Query parameters for /api/queries/suggestions
@@ -1327,6 +1655,8 @@ async fn get_endpoints() -> (StatusCode, Json<serde_json::Value>) {
         "/api/blocking", "/api/allowlist", "/api/denylist",
         "/api/domains", "/api/groups", "/api/clients", "/api/adlists",
         "/api/database", "/api/queries", "/api/queries/suggestions",
+        "/api/client-queries", "/api/ingest/client-queries", "/api/ingest/pair",
+        "/api/ingest/status", "/api/ingest/setup", "/api/ingest/rotate",
         "/api/history", "/api/blocklist", "/api/blocklist/entries",
         "/api/blocklist/refresh", "/api/version", "/api/info",
         "/api/info/system", "/api/health", "/api/config", "/api/config/{element}",
@@ -1334,6 +1664,272 @@ async fn get_endpoints() -> (StatusCode, Json<serde_json::Value>) {
         "/api/logs", "/api/endpoints",
     ];
     api_ok(endpoints)
+}
+
+#[cfg(test)]
+mod client_query_api_tests {
+    use super::*;
+    use axum::body::Body;
+    use axum::http::Request as HttpRequest;
+
+    const KEY: &str = "test-ingest-key-0123456789abcdef0123";
+
+    fn router(password_hash: Option<String>, key: Option<&str>) -> (Router, Arc<AppState>) {
+        let mut config = nimbus_core::config::Config::default();
+        config.webserver.password_hash = password_hash;
+        let db_cfg = nimbus_core::config::DatabaseConfig {
+            gravity_db: ":memory:".into(),
+            nimbus_db: ":memory:".into(),
+            ..Default::default()
+        };
+        let database = nimbus_core::database::Database::open(&db_cfg).unwrap();
+        let app_state = Arc::new(AppState::new(config, database));
+        let internal = Arc::new(InternalState {
+            app_state: app_state.clone(),
+            api_state: Arc::new(ApiState::new()),
+            auth_rate_limiter: Arc::new(auth::AuthRateLimiter::new(10, 60)),
+            session_cache: auth::SessionCache::new(),
+            ingest: Arc::new(ingest_keys::IngestKeys::load(key.map(str::to_string), None)),
+            tls_fingerprint: Arc::new(std::sync::OnceLock::new()),
+        });
+        (build_router(internal), app_state)
+    }
+
+    /// Router with a panel password, HTTPS "serving" (fingerprint set) and no
+    /// ingest key yet. Returns (plain-HTTP router, HTTPS router, session id).
+    async fn setup_routers() -> (Router, Router, String) {
+        let mut config = nimbus_core::config::Config::default();
+        config.webserver.password_hash = Some(auth::hash_password("panel-password").unwrap());
+        let db_cfg = nimbus_core::config::DatabaseConfig {
+            gravity_db: ":memory:".into(),
+            nimbus_db: ":memory:".into(),
+            ..Default::default()
+        };
+        let database = nimbus_core::database::Database::open(&db_cfg).unwrap();
+        let internal = Arc::new(InternalState {
+            app_state: Arc::new(AppState::new(config, database)),
+            api_state: Arc::new(ApiState::new()),
+            auth_rate_limiter: Arc::new(auth::AuthRateLimiter::new(10, 60)),
+            session_cache: auth::SessionCache::new(),
+            ingest: Arc::new(ingest_keys::IngestKeys::load(None, None)),
+            tls_fingerprint: Arc::new(std::sync::OnceLock::new()),
+        });
+        internal.tls_fingerprint.set("AB".repeat(32)).unwrap();
+        let plain = build_router(internal);
+        let tls = plain.clone().layer(axum::Extension(ViaTls));
+        let login = HttpRequest::post("/api/auth")
+            .header("Content-Type", "application/json")
+            .body(Body::from(r#"{"password":"panel-password"}"#)).unwrap();
+        let (status, body) = send(&tls, login).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        let sid = body["data"]["session"]["sid"].as_str().unwrap().to_string();
+        (plain, tls, sid)
+    }
+
+    fn authed(method: &str, uri: &str, sid: &str, host: &str, body: &str) -> HttpRequest<Body> {
+        HttpRequest::builder().method(method).uri(uri)
+            .header("X-API-Key", sid).header("Host", host)
+            .header("Content-Type", "application/json")
+            .body(Body::from(body.to_string())).unwrap()
+    }
+
+    fn pair_req(code: &str) -> HttpRequest<Body> {
+        HttpRequest::post(PAIR_PATH)
+            .header("Content-Type", "application/json")
+            .body(Body::from(serde_json::json!({ "code": code }).to_string())).unwrap()
+    }
+
+    #[tokio::test]
+    async fn setup_is_refused_over_plain_http() {
+        let (plain, _, sid) = setup_routers().await;
+        let (status, body) = send(&plain, authed("POST", "/api/ingest/setup", &sid, "192.0.2.56:8181", "")).await;
+        assert_eq!(status, StatusCode::FORBIDDEN);
+        assert_eq!(body["error"], "not_https");
+    }
+
+    #[tokio::test]
+    async fn setup_is_refused_without_panel_password() {
+        let (app, _) = router(None, None);
+        let app = app.layer(axum::Extension(ViaTls));
+        let req = HttpRequest::post("/api/ingest/setup").header("Host", "192.0.2.56:8443").body(Body::empty()).unwrap();
+        let (status, body) = send(&app, req).await;
+        assert_eq!(status, StatusCode::FORBIDDEN);
+        assert_eq!(body["error"], "password");
+    }
+
+    #[tokio::test]
+    async fn setup_requires_a_session() {
+        let (_, tls, _) = setup_routers().await;
+        let req = HttpRequest::post("/api/ingest/setup").header("Host", "192.0.2.56:8443").body(Body::empty()).unwrap();
+        let (status, _) = send(&tls, req).await;
+        assert_eq!(status, StatusCode::UNAUTHORIZED);
+    }
+
+    #[tokio::test]
+    async fn pairing_code_unlocks_the_key_once_and_the_key_works() {
+        let (plain, tls, sid) = setup_routers().await;
+        let (status, body) = send(&tls, authed("POST", "/api/ingest/setup", &sid, "192.0.2.56:8443", "")).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        let command = body["data"]["command"].as_str().unwrap();
+        assert!(command.contains("-Server 192.0.2.56 -Port 8443"), "{command}");
+        assert!(command.contains(&format!("-Thumbprint {}", "AB".repeat(32))), "{command}");
+        assert!(!command.contains("Bearer"), "the key itself is never shown");
+        let code = command.split("-PairingCode ").nth(1).unwrap().split_whitespace().next().unwrap().to_string();
+
+        // Over plain HTTP the code is refused (and not consumed)
+        let (status, _) = send(&plain, pair_req(&code)).await;
+        assert_eq!(status, StatusCode::FORBIDDEN);
+
+        let (status, body) = send(&tls, pair_req(&code)).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        let key = body["data"]["key"].as_str().unwrap().to_string();
+        assert_eq!(key.len(), 64);
+
+        let (status, _) = send(&tls, pair_req(&code)).await;
+        assert_eq!(status, StatusCode::UNAUTHORIZED, "a code works only once");
+
+        let (status, body) = send(&tls, ingest_req(Some(&key), batch(vec![event("p|1", "192.0.2.54", "a.com.")]))).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        assert_eq!(body["data"]["inserted"], 1);
+    }
+
+    #[tokio::test]
+    async fn rotate_invalidates_the_old_key() {
+        let (_, tls, sid) = setup_routers().await;
+        let (_, body) = send(&tls, authed("POST", "/api/ingest/setup", &sid, "192.0.2.56:8443", "")).await;
+        let command = body["data"]["command"].as_str().unwrap().to_string();
+        let code = command.split("-PairingCode ").nth(1).unwrap().split_whitespace().next().unwrap().to_string();
+        let (_, body) = send(&tls, pair_req(&code)).await;
+        let old_key = body["data"]["key"].as_str().unwrap().to_string();
+
+        let (status, _) = send(&tls, authed("POST", "/api/ingest/rotate", &sid, "192.0.2.56:8443", "")).await;
+        assert_eq!(status, StatusCode::OK);
+        let (status, _) = send(&tls, ingest_req(Some(&old_key), batch(vec![event("r|1", "192.0.2.54", "a.com.")]))).await;
+        assert_eq!(status, StatusCode::UNAUTHORIZED);
+    }
+    fn ingest_req(auth: Option<&str>, body: serde_json::Value) -> HttpRequest<Body> {
+        let mut b = HttpRequest::builder()
+            .method("POST")
+            .uri(INGEST_PATH)
+            .header("Content-Type", "application/json");
+        if let Some(a) = auth {
+            b = b.header("Authorization", format!("Bearer {a}"));
+        }
+        b.body(Body::from(body.to_string())).unwrap()
+    }
+
+    async fn send(app: &Router, req: HttpRequest<Body>) -> (StatusCode, serde_json::Value) {
+        let resp = app.clone().call(req).await.unwrap();
+        let status = resp.status();
+        let bytes = axum::body::to_bytes(resp.into_body(), usize::MAX).await.unwrap();
+        (status, serde_json::from_slice(&bytes).unwrap_or(serde_json::Value::Null))
+    }
+
+    fn event(id: &str, client: &str, qname: &str) -> serde_json::Value {
+        serde_json::json!({ "id": id, "time": "2026-12-01T18:10:05.1234567Z", "client": client, "qname": qname, "qtype": 1 })
+    }
+
+    fn batch(events: Vec<serde_json::Value>) -> serde_json::Value {
+        serde_json::json!({ "source": "DC01", "events": events })
+    }
+
+    #[tokio::test]
+    async fn two_devices_same_domain_show_two_client_ips() {
+        let (app, _) = router(None, Some(KEY));
+        let (status, body) = send(&app, ingest_req(Some(KEY), batch(vec![
+            event("DC01|1", "192.0.2.54", "www.mynet.com."),
+            event("DC01|2", "192.0.2.61", "www.mynet.com."),
+        ]))).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        assert_eq!(body["data"]["inserted"], 2);
+
+        let req = HttpRequest::get("/api/client-queries?domain=mynet").body(Body::empty()).unwrap();
+        let (status, body) = send(&app, req).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(body["data"]["total"], 2);
+        let mut ips: Vec<String> = body["data"]["entries"].as_array().unwrap().iter()
+            .map(|e| e["client"].as_str().unwrap().to_string()).collect();
+        ips.sort();
+        assert_eq!(ips, ["192.0.2.54", "192.0.2.61"]);
+        assert_eq!(body["data"]["entries"][0]["domain"], "www.mynet.com");
+    }
+
+    #[tokio::test]
+    async fn resending_after_collector_restart_creates_no_duplicates() {
+        let (app, _) = router(None, Some(KEY));
+        let events = vec![event("DC01|1", "192.0.2.54", "a.com."), event("DC01|2", "192.0.2.54", "b.com.")];
+        let (_, first) = send(&app, ingest_req(Some(KEY), batch(events.clone()))).await;
+        assert_eq!(first["data"]["inserted"], 2);
+        let (status, again) = send(&app, ingest_req(Some(KEY), batch(events))).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(again["data"]["inserted"], 0);
+        assert_eq!(again["data"]["duplicates"], 2);
+
+        let req = HttpRequest::get("/api/client-queries").body(Body::empty()).unwrap();
+        let (_, body) = send(&app, req).await;
+        assert_eq!(body["data"]["total"], 2);
+    }
+
+    #[tokio::test]
+    async fn invalid_key_cannot_send() {
+        let (app, state) = router(None, Some(KEY));
+        let (status, _) = send(&app, ingest_req(Some("wrong-key-wrong-key-wrong-key-wrong"), batch(vec![event("x|1", "10.0.0.1", "a.com")]))).await;
+        assert_eq!(status, StatusCode::UNAUTHORIZED);
+        let (status, _) = send(&app, ingest_req(None, batch(vec![event("x|2", "10.0.0.1", "a.com")]))).await;
+        assert_eq!(status, StatusCode::UNAUTHORIZED);
+        let (rows, total) = state.database.nimbus_db
+            .get_client_queries(&nimbus_core::database::client_queries::ClientQueryFilter { limit: 10, ..Default::default() })
+            .unwrap();
+        assert!(rows.is_empty());
+        assert_eq!(total, 0);
+    }
+
+    #[tokio::test]
+    async fn ingest_disabled_without_key() {
+        let (app, _) = router(None, None);
+        let (status, _) = send(&app, ingest_req(Some(KEY), batch(vec![event("x|1", "10.0.0.1", "a.com")]))).await;
+        assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+    }
+
+    #[tokio::test]
+    async fn admin_session_is_not_needed_for_ingest_but_is_for_reading() {
+        // With a panel password set, the ingest key alone is enough to post,
+        // while reading the list still requires a session.
+        let hash = auth::hash_password("panel-password").unwrap();
+        let (app, _) = router(Some(hash), Some(KEY));
+        let (status, _) = send(&app, ingest_req(Some(KEY), batch(vec![event("x|1", "10.0.0.1", "a.com")]))).await;
+        assert_eq!(status, StatusCode::OK);
+        let req = HttpRequest::get("/api/client-queries").body(Body::empty()).unwrap();
+        let (status, _) = send(&app, req).await;
+        assert_eq!(status, StatusCode::UNAUTHORIZED);
+        // The ingest key is not a session key either
+        let req = HttpRequest::get("/api/client-queries").header("X-API-Key", KEY).body(Body::empty()).unwrap();
+        let (status, _) = send(&app, req).await;
+        assert_eq!(status, StatusCode::UNAUTHORIZED);
+    }
+
+    #[tokio::test]
+    async fn malformed_events_are_skipped_not_fatal() {
+        let (app, _) = router(None, Some(KEY));
+        let (status, body) = send(&app, ingest_req(Some(KEY), batch(vec![
+            event("ok|1", "192.0.2.54", "good.com."),
+            event("bad|1", "not-an-ip", "bad.com."),
+        ]))).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(body["data"]["inserted"], 1);
+        assert_eq!(body["data"]["rejected"], 1);
+    }
+
+    #[tokio::test]
+    async fn native_query_log_unaffected() {
+        let (app, state) = router(None, Some(KEY));
+        send(&app, ingest_req(Some(KEY), batch(vec![event("x|1", "10.0.0.1", "a.com")]))).await;
+        assert_eq!(state.database.nimbus_db.get_stats().unwrap().total, 0);
+        let req = HttpRequest::get("/api/queries").body(Body::empty()).unwrap();
+        let (status, body) = send(&app, req).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(body["data"]["total"], 0);
+    }
 }
 
 #[cfg(test)]
