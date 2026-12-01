@@ -2193,7 +2193,7 @@
 00-08-AB            (hex)		EnerLinx.com, Inc.
 00-08-AC            (hex)		BST GmbH
 00-08-AD            (hex)		Toyo-Linx Co., Ltd.
-00-08-AE            (hex)		PacketFront Network Products AB
+00-08-AE            (hex)		Waystream AB
 00-08-AF            (hex)		Novatec Corporation
 00-08-B0            (hex)		HUBER+SUHNER BKtel GmbH
 00-08-B1            (hex)		ProQuent Systems
@@ -16186,7 +16186,7 @@
 00-A0-54            (hex)		Private
 00-A0-55            (hex)		Data Device Corporation
 00-A0-56            (hex)		Micropross
-00-A0-57            (hex)		LANCOM Systems GmbH
+00-A0-57            (hex)		Rohde & Schwarz Networks and Cybersecurity GmbH
 00-A0-58            (hex)		Glory, Ltd.
 00-A0-59            (hex)		Hamilton Hallmark
 00-A0-5A            (hex)		Kofax Image Products
@@ -16765,6 +16765,7 @@
 00-CD-90            (hex)		MAS Elektronik AG
 00-CD-FE            (hex)		Apple, Inc.
 00-CE-30            (hex)		Express LUCK Industrial Ltd.
+00-CE-39            (hex)		MeLE Technologies(Shenzhen)Co.,Ltd.
 00-CF-1C            (hex)		Communication Machinery Corporation
 00-CF-C0            (hex)		China Mobile Group Device Co.,Ltd.
 00-D0-00            (hex)		Ferran Scientific, Inc.
@@ -17386,6 +17387,7 @@
 00-FC-8B            (hex)		Amazon Technologies Inc.
 00-FC-8D            (hex)		Hitron Technologies. Inc
 00-FC-BA            (hex)		Cisco Systems, Inc
+00-FD-05            (hex)		Silicon Laboratories
 00-FD-22            (hex)		Cisco Systems, Inc
 00-FD-45            (hex)		Hewlett Packard Enterprise
 00-FD-4C            (hex)		Nevatec
@@ -17611,6 +17613,7 @@
 04-6E-02            (hex)		OpenRTLS Group
 04-6E-49            (hex)		TaiYear Electronic Technology (Suzhou) Co., Ltd
 04-6E-CB            (hex)		zte corporation
+04-6E-E5            (hex)		HI-POWER Solution CO.,LTD.
 04-6F-00            (hex)		LG Electronics
 04-70-56            (hex)		Arcadyan Corporation
 04-70-BC            (hex)		Globalstar Inc.
@@ -17647,6 +17650,21 @@
 04-79-FD            (hex)		Ciena Corporation
 04-7A-0B            (hex)		Beijing Xiaomi Electronics Co., Ltd.
 04-7A-AE            (hex)		Huawei Device Co., Ltd.
+04-7B-43-00/28      (hex)		JUNGJUN Co., Ltd.
+04-7B-43-10/28      (hex)		Everblessed Technology Inc
+04-7B-43-20/28      (hex)		PEAK International
+04-7B-43-30/28      (hex)		ShenZhen MINIOLT Technology Co., Ltd.
+04-7B-43-40/28      (hex)		Medicop d.o.o.
+04-7B-43-50/28      (hex)		Shenzhen XJ-Micro Technology Co., Ltd.
+04-7B-43-60/28      (hex)		Czur Tech Co., Ltd
+04-7B-43-70/28      (hex)		ICsec S.A.
+04-7B-43-80/28      (hex)		MERAK HVAC España S.A.U.
+04-7B-43-90/28      (hex)		Xthings Industry LLC
+04-7B-43-A0/28      (hex)		Rubisec Corporation
+04-7B-43-B0/28      (hex)		Academy For Future Health Ltd
+04-7B-43-C0/28      (hex)		RR Technologies GmbH
+04-7B-43-D0/28      (hex)		Zebo Pte Ltd
+04-7B-43-E0/28      (hex)		SDT Inc.
 04-7B-CB            (hex)		Universal Global Scientific Industrial., Ltd
 04-7C-16            (hex)		Micro-Star INTL CO., LTD.
 04-7D-50            (hex)		Shenzhen Kang Ying Technology Co.Ltd.
@@ -17683,6 +17701,7 @@
 04-94-A1            (hex)		Catch The Wind Inc
 04-94-E9            (hex)		FAXedge Technologies, LLC
 04-95-73            (hex)		zte corporation
+04-95-8E            (hex)		Huawei Technologies Co.,Ltd
 04-95-E6            (hex)		Tenda Technology Co.,Ltd.Dongguan branch
 04-96-45            (hex)		Wuxi Sky Chip Interconnection Technology Co.,Ltd.
 04-97-90            (hex)		Lartech telecom LLC
@@ -18589,6 +18608,7 @@
 08-F4-AB            (hex)		Apple, Inc.
 08-F4-F0            (hex)		Cisco Systems, Inc
 08-F6-06            (hex)		zte corporation
+08-F6-79            (hex)		Huawei Device Co., Ltd.
 08-F6-9C            (hex)		Apple, Inc.
 08-F6-F8            (hex)		GET Engineering
 08-F7-28            (hex)		GLOBO Multimedia Sp. z o.o. Sp.k.
@@ -18751,6 +18771,11 @@
 0C-43-F9            (hex)		Amazon Technologies Inc.
 0C-44-C0            (hex)		zte corporation
 0C-45-BA            (hex)		Huawei Technologies Co.,Ltd
+0C-45-C6-10/28      (hex)		Tianjin Umore Technology Co.，Ltd.
+0C-45-C6-30/28      (hex)		Zeindia Tech Pvt Ltd
+0C-45-C6-40/28      (hex)		Nokia
+0C-45-C6-B0/28      (hex)		Hefei BOE Vision-electronic Technology Co.,Ltd.
+0C-45-C6-D0/28      (hex)		Shenzhen Jingheng Digital Technology Co., Ltd.
 0C-46-9D            (hex)		MS Sedco
 0C-47-3D            (hex)		Hitron Technologies. Inc
 0C-47-A9-00/28      (hex)		Digital Telemedia Technology Private Limited
@@ -18912,6 +18937,7 @@
 0C-84-08            (hex)		Huawei Technologies Co.,Ltd
 0C-84-11            (hex)		A.O. Smith Water Products
 0C-84-47            (hex)		Fiberhome Telecommunication Technologies Co.,LTD
+0C-84-73            (hex)		Bouffalo Lab (Nanjing) Co., Ltd.
 0C-84-84            (hex)		Zenovia Electronics Inc.
 0C-84-DC            (hex)		Hon Hai Precision Ind. Co.,Ltd.
 0C-85-09            (hex)		Shen Zhen Tenda Technology Co.,Ltd
@@ -18973,6 +18999,7 @@
 0C-98-38            (hex)		Xiaomi Communications Co Ltd
 0C-9A-3C            (hex)		Intel Corporate
 0C-9A-42            (hex)		Fn-Link Technology Limited
+0C-9A-AC            (hex)		Cisco Meraki
 0C-9A-E6            (hex)		Sz Dji Technology Co.,Ltd
 0C-9B-13            (hex)		Shanghai Magic Mobile Telecommunication Co.Ltd.
 0C-9B-78            (hex)		Extreme Networks, Inc.
@@ -18983,7 +19010,7 @@
 0C-A0-6C            (hex)		Industrial Cyber Sensing Inc.
 0C-A1-38            (hex)		BLiNQ Networks Inc.
 0C-A2-80            (hex)		FN-LINK TECHNOLOGY Ltd.
-0C-A2-F4            (hex)		Chameleon Technology (UK) Limited
+0C-A2-F4            (hex)		Verve Energy Technology
 0C-A3-B2            (hex)		Apple, Inc.
 0C-A4-02            (hex)		Alcatel-Lucent IPD
 0C-A4-2A            (hex)		OB Telecom Electronic Technology Co., Ltd
@@ -19207,6 +19234,7 @@
 10-00-E8            (hex)		National Semiconductor
 10-00-FD            (hex)		LaonPeople
 10-01-77            (hex)		Huawei Technologies Co.,Ltd
+10-01-8C            (hex)		Beijing Xiaomi Mobile Software Co., Ltd
 10-01-CA            (hex)		Ashley Butterworth
 10-02-B5            (hex)		Intel Corporate
 10-03-CD            (hex)		Calix Inc.
@@ -19216,6 +19244,7 @@
 10-05-CA            (hex)		Cisco Systems, Inc
 10-05-E1            (hex)		Nokia
 10-06-1C            (hex)		Espressif Inc.
+10-06-28            (hex)		Spectra Logic
 10-06-45            (hex)		Sagemcom Broadband SAS
 10-06-48-00/28      (hex)		Flextronics Technologies (India) Pvt Ltd
 10-06-48-10/28      (hex)		Kytronics
@@ -19296,6 +19325,7 @@
 10-22-79            (hex)		ZeroDesktop, Inc.
 10-23-81            (hex)		Barrot Technology Co.,LTD
 10-24-07            (hex)		Huawei Technologies Co.,Ltd
+10-25-13            (hex)		LG Electronics
 10-25-CE            (hex)		ELKA - Torantriebe GmbH u. Co. Betriebs KG
 10-27-79            (hex)		Sadel S.p.A.
 10-27-BE            (hex)		Tvip
@@ -19569,6 +19599,7 @@
 10-A8-79            (hex)		Intel Corporate
 10-A9-32            (hex)		Beijing Cyber Cloud Technology Co. ,Ltd.
 10-AB-C9            (hex)		Samsung Electronics Co.,Ltd
+10-AC-64            (hex)		Huawei Technologies Co.,Ltd
 10-AE-60            (hex)		Amazon Technologies Inc.
 10-AE-A5            (hex)		Duskrise inc.
 10-AF-78            (hex)		Shenzhen ATUE Technology Co., Ltd
@@ -19649,6 +19680,7 @@
 10-D3-8A            (hex)		Samsung Electronics Co.,Ltd
 10-D5-42            (hex)		Samsung Electronics Co.,Ltd
 10-D5-61            (hex)		Tuya Smart Inc.
+10-D6-05            (hex)		FN-LINK TECHNOLOGY Ltd.
 10-D6-57            (hex)		Siemens Industrial Automation Products Ltd., Chengdu
 10-D6-80            (hex)		Tendyron Corporation
 10-D7-B0            (hex)		Sagemcom Broadband SAS
@@ -19929,6 +19961,7 @@
 14-5B-B9            (hex)		ConMet
 14-5B-D1            (hex)		Commscope
 14-5B-E1            (hex)		nyantec GmbH
+14-5C-DA            (hex)		Guangdong Oppo Mobile Telecommunications Corp.,Ltd
 14-5D-34            (hex)		Shenzhen Bilian Electronic Co.，Ltd
 14-5E-45            (hex)		Bamboo Systems Group
 14-5E-69            (hex)		Guangdong Oppo Mobile Telecommunications Corp.,Ltd
@@ -20029,6 +20062,7 @@
 14-9F-43            (hex)		Cisco Meraki
 14-9F-B6            (hex)		Guangdong Genius Technology Co., Ltd.
 14-9F-E8            (hex)		Lenovo Mobile Communication Technology Ltd.
+14-A0-7D            (hex)		Microchip Technology Inc.
 14-A0-F8            (hex)		Huawei Technologies Co.,Ltd
 14-A1-BF            (hex)		ASSA ABLOY Korea Co., Ltd Unilock
 14-A1-DF            (hex)		China Mobile Group Device Co.,Ltd.
@@ -20096,6 +20130,7 @@
 14-BC-68            (hex)		Cisco Systems, Inc
 14-BD-61            (hex)		Apple, Inc.
 14-BE-FC            (hex)		Nanjing Jiahao Technology Co., Ltd.
+14-BF-9A            (hex)		HavocAI, Inc.
 14-C0-3E            (hex)		Commscope
 14-C0-50            (hex)		Guangdong Genius Technology Co., Ltd.
 14-C0-89            (hex)		Dune Hd Ltd
@@ -20177,6 +20212,7 @@
 14-F2-87            (hex)		Apple, Inc.
 14-F2-8E            (hex)		ShenYang ZhongKe-Allwin Technology Co.LTD
 14-F4-2A            (hex)		Samsung Electronics Co.,Ltd
+14-F4-74            (hex)		Network Orbiter Private Limited
 14-F5-92            (hex)		Shenzhen SDG DONZHI Technology Co., Ltd
 14-F5-F9            (hex)		Hunan Fn-Link Technology Limited
 14-F6-5A            (hex)		Xiaomi Communications Co Ltd
@@ -20240,6 +20276,7 @@
 18-20-4C            (hex)		Kummler+Matter AG
 18-20-A6            (hex)		Sage Co., Ltd.
 18-20-D5            (hex)		Commscope
+18-21-62            (hex)		New H3C Technologies Co., Ltd
 18-21-95            (hex)		Samsung Electronics Co.,Ltd
 18-22-7E            (hex)		Samsung Electronics Co.,Ltd
 18-24-39            (hex)		Yippee Electronics Cp.,Limited
@@ -20258,6 +20295,7 @@
 18-2C-B4            (hex)		Nectarsoft Co., Ltd.
 18-2D-98            (hex)		Jinwoo Industrial system
 18-2D-F7            (hex)		Jy Company
+18-2F-58            (hex)		Veritech LLC
 18-30-09            (hex)		Woojin Industrial Systems Co., Ltd.
 18-30-0C            (hex)		Hisense Electric Co.,Ltd
 18-31-4F            (hex)		Aidin Robotics
@@ -20464,6 +20502,7 @@
 18-87-40            (hex)		Xiaomi Communications Co Ltd
 18-87-96            (hex)		HTC Corporation
 18-88-57            (hex)		Beijing Jinhong Xi-Dian Information Technology Corp.
+18-89-47            (hex)		Hisense Visual Technology Co.,Ltd
 18-89-5B            (hex)		Samsung Electronics Co.,Ltd
 18-89-A0            (hex)		Funshion Online Technologies Co.,Ltd
 18-89-CF            (hex)		Tecno Mobile Limited
@@ -20537,6 +20576,7 @@
 18-A5-9C-D0/28      (hex)		Annapurna labs
 18-A5-9C-E0/28      (hex)		BMC Messsysteme GmbH
 18-A5-FF            (hex)		Arcadyan Corporation
+18-A6-A4            (hex)		Edifier International
 18-A6-F7            (hex)		Tp-Link Technologies Co.,Ltd.
 18-A7-88            (hex)		Shenzhen MEK Intellisys Pte Ltd
 18-A7-F1            (hex)		Qingdao Haier Technology Co.,Ltd
@@ -20753,6 +20793,7 @@
 1A-75-FB            (hex)		Autosar
 1A-90-21            (hex)		Physical Security Interoperability Alliance
 1A-AF-53            (hex)		JSC Megapolis-telecom region
+1A-B8-C1            (hex)		Xvisio Technology（Shanghai）Co.,Ltd.
 1A-BB-FB            (hex)		UHD Alliance
 1C-00-42            (hex)		NARI Technology Co., Ltd.
 1C-01-2D            (hex)		Ficer Technology
@@ -20760,6 +20801,7 @@
 1C-04-60            (hex)		NXP Semiconductors Taiwan Ltd.
 1C-05-B7            (hex)		Chongqing Trantor Technology Co., Ltd.
 1C-06-56            (hex)		IDY Corporation
+1C-07-DD            (hex)		FRITZ! Technology GmbH
 1C-08-C1            (hex)		LG Innotek
 1C-0B-52            (hex)		Epicom S.A
 1C-0B-8B            (hex)		Ubiquiti Inc
@@ -21323,6 +21365,7 @@
 1C-FA-68            (hex)		Tp-Link Technologies Co.,Ltd.
 1C-FC-17            (hex)		Cisco Systems, Inc
 1C-FC-2A            (hex)		Huawei Technologies Co.,Ltd
+1C-FC-4E            (hex)		EFORT Intelligent Robot Co., Ltd. Copyright
 1C-FC-BB            (hex)		Realfiction ApS
 1C-FD-08-00/28      (hex)		InSeat Solutions, LLC
 1C-FD-08-10/28      (hex)		Shenzhen SEWO Technology Co.,Ltd.
@@ -21573,6 +21616,7 @@
 20-6B-F4            (hex)		Huawei Device Co., Ltd.
 20-6C-8A            (hex)		Extreme Networks, Inc.
 20-6D-31            (hex)		Firewalla Inc
+20-6D-9A            (hex)		Guangdong Oppo Mobile Telecommunications Corp.,Ltd
 20-6E-9C            (hex)		Samsung Electronics Co.,Ltd
 20-6E-F1            (hex)		Espressif Inc.
 20-6F-EC            (hex)		Braemac CA LLC
@@ -21646,6 +21690,7 @@
 20-98-D8            (hex)		Shenzhen Yingdakang Technology CO., LTD
 20-98-ED            (hex)		AltoBeam Inc.
 20-99-52            (hex)		Xiaomi Communications Co Ltd
+20-99-EC            (hex)		1AN Inc.
 20-9A-7D            (hex)		Sagemcom Broadband SAS
 20-9A-E9            (hex)		Volacomm Co., Ltd
 20-9B-A5            (hex)		JIAXING GLEAD Electronics Co.,Ltd
@@ -21681,6 +21726,7 @@
 20-AB-53            (hex)		Motorola Mobility LLC, a Lenovo Company
 20-AC-9C            (hex)		China Telecom Corporation Limited
 20-AD-56            (hex)		AUMOVIO Systems, Inc.
+20-AD-72            (hex)		eero inc.
 20-AE-B6            (hex)		Huawei Device Co., Ltd.
 20-AF-1B            (hex)		SteelSeries ApS
 20-B0-01            (hex)		Vantiva Technologies Belgium
@@ -21906,6 +21952,7 @@
 24-1F-49            (hex)		NXP Semiconductors Taiwan Ltd.
 24-1F-A0            (hex)		Huawei Technologies Co.,Ltd
 24-1F-BD            (hex)		Extreme Networks, Inc.
+24-1F-BE            (hex)		Beijing Xiaomi Mobile Software Co., Ltd
 24-20-C7            (hex)		Sagemcom Broadband SAS
 24-21-24            (hex)		Nokia
 24-21-5E            (hex)		Quectel Wireless Solutions Co.,Ltd.
@@ -22010,6 +22057,7 @@
 24-5C-BF            (hex)		Ncse
 24-5C-C5            (hex)		Huawei Device Co., Ltd.
 24-5C-CB            (hex)		AXIe Consortium, Inc.
+24-5D-5B            (hex)		Bouffalo Lab (Nanjing) Co., Ltd.
 24-5D-92            (hex)		Juniper Networks
 24-5D-FC-00/28      (hex)		CompanyDeep
 24-5D-FC-10/28      (hex)		ARTICONA - Bechtle Logistik & Service GmbH
@@ -22394,6 +22442,7 @@
 28-1D-21            (hex)		In One Smart Technology(H,K,)Limited
 28-1D-AA            (hex)		ASTI India Private Limited
 28-1D-FB            (hex)		Huawei Technologies Co.,Ltd
+28-1F-81            (hex)		SOXAI Inc.
 28-22-1E            (hex)		Huawei Technologies Co.,Ltd
 28-22-46            (hex)		Beijing Sinoix Communication Co., LTD
 28-23-73            (hex)		Digita
@@ -22700,6 +22749,7 @@
 28-BC-05            (hex)		BLU Products Inc
 28-BC-18            (hex)		SourcingOverseas Co. Ltd
 28-BC-56            (hex)		EMAC, Inc.
+28-BC-82            (hex)		AMiT Automation
 28-BD-89            (hex)		Google, Inc.
 28-BE-03            (hex)		TCT mobile ltd
 28-BE-43            (hex)		vivo Mobile Communication Co., Ltd.
@@ -22917,6 +22967,7 @@
 2C-0B-97            (hex)		Xiaomi Communications Co Ltd
 2C-0B-AB            (hex)		Huawei Technologies Co.,Ltd
 2C-0B-E9            (hex)		Cisco Systems, Inc
+2C-0C-88            (hex)		Silicon Laboratories
 2C-0D-27            (hex)		Huawei Device Co., Ltd.
 2C-0D-A7            (hex)		Intel Corporate
 2C-0D-CF            (hex)		Xiaomi Communications Co Ltd
@@ -22958,6 +23009,7 @@
 2C-1C-F6            (hex)		Alien Green LLC
 2C-1C-F7            (hex)		Apple, Inc.
 2C-1D-B8            (hex)		Commscope
+2C-1D-BB            (hex)		Tuya Smart Inc.
 2C-1E-4F            (hex)		Chengdu Qianli Network Technology Co., Ltd.
 2C-1E-EA            (hex)		Aerodev
 2C-1F-23            (hex)		Apple, Inc.
@@ -23298,6 +23350,7 @@
 2C-B3-01            (hex)		Honor Device Co., Ltd.
 2C-B4-3A            (hex)		Apple, Inc.
 2C-B4-71            (hex)		Tuya Smart Inc.
+2C-B5-09            (hex)		Mellanox Technologies, Inc.
 2C-B6-8F            (hex)		Huawei Technologies Co.,Ltd
 2C-B6-93            (hex)		Radware
 2C-B6-9D            (hex)		RED Digital Cinema
@@ -23380,7 +23433,7 @@
 2C-D3-AD            (hex)		Texas Instruments
 2C-D4-44            (hex)		Fujitsu Limited
 2C-D7-48            (hex)		Itron Inc
-2C-D7-FF            (hex)		LANCOM Systems GmbH
+2C-D7-FF            (hex)		Rohde & Schwarz Networks and Cybersecurity GmbH
 2C-D8-AE            (hex)		Shenzhen SEI Robotics Co.,Ltd
 2C-D8-DE            (hex)		AltoBeam Inc.
 2C-D9-74            (hex)		Hui Zhou Gaoshengda Technology Co.,LTD
@@ -23412,11 +23465,13 @@
 2C-E6-4D            (hex)		GD Midea Air-Conditioning Equipment Co.,Ltd.
 2C-E6-CC            (hex)		Ruckus Wireless
 2C-E7-A7            (hex)		SJIT Co., Ltd.
+2C-E8-47            (hex)		eero inc.
 2C-E8-71            (hex)		Alert Metalguard ApS
 2C-EA-7F            (hex)		Dell Inc.
 2C-EA-DA            (hex)		ICC Intelligent Platforms GmbH
 2C-EA-DC            (hex)		Askey Computer Corp
 2C-EA-FC            (hex)		Intel Corporate
+2C-EB-66            (hex)		Huawei Device Co., Ltd.
 2C-EC-A6            (hex)		Huawei Technologies Co.,Ltd
 2C-EC-F7            (hex)		Shenzhen SDMC Technology CO.,Ltd.
 2C-ED-89            (hex)		Huawei Technologies Co.,Ltd
@@ -23459,6 +23514,7 @@
 30-05-05            (hex)		Intel Corporate
 30-05-3F            (hex)		JTI Co.,Ltd.
 30-05-5C            (hex)		Brother industries, LTD.
+30-05-C8            (hex)		Huawei Device Co., Ltd.
 30-07-4D            (hex)		Samsung Electro-Mechanics(Thailand)
 30-07-5C            (hex)		Netis Technology Co., Ltd.
 30-07-A3            (hex)		Shenzhen Skyworth Digital Technology CO., Ltd
@@ -23582,6 +23638,7 @@
 30-39-26            (hex)		Sony Corporation
 30-39-55            (hex)		Shenzhen Jinhengjia Electronic Co., Ltd.
 30-39-A9            (hex)		Hongshan Information Science and Technology (HangZhou) Co.,Ltd.
+30-39-EB            (hex)		hanshow America Inc.
 30-39-F2            (hex)		ADB Broadband Italia
 30-3A-4A            (hex)		eero inc.
 30-3A-64            (hex)		Intel Corporate
@@ -23919,6 +23976,7 @@
 30-E4-D8            (hex)		Huawei Device Co., Ltd.
 30-E4-DB            (hex)		Cisco Systems, Inc
 30-E7-BC            (hex)		Guangdong Oppo Mobile Telecommunications Corp.,Ltd
+30-E8-B9            (hex)		Espressif Systems (Singapore) Pte. Ltd
 30-E8-E4            (hex)		Qorvo International Pte. Ltd.
 30-E9-8E            (hex)		Huawei Technologies Co.,Ltd
 30-EA-26            (hex)		Sycada BV
@@ -24050,6 +24108,7 @@
 34-1B-22            (hex)		Grandbeing Technology Co., Ltd
 34-1B-2D            (hex)		Cisco Systems, Inc
 34-1C-F0            (hex)		Xiaomi Communications Co Ltd
+34-1E-64            (hex)		Huawei Device Co., Ltd.
 34-1E-6B            (hex)		Huawei Technologies Co.,Ltd
 34-1F-C4            (hex)		Shenzhen V-Link Technology CO., LTD.
 34-1F-E4            (hex)		Commscope
@@ -24059,6 +24118,7 @@
 34-21-09            (hex)		Jensen Scandinavia AS
 34-22-CF            (hex)		AUMOVIO Systems, Inc.
 34-23-87            (hex)		Hon Hai Precision Ind. Co.,Ltd.
+34-23-8E            (hex)		eero inc.
 34-23-BA            (hex)		Samsung Electro-Mechanics(Thailand)
 34-24-3E            (hex)		zte corporation
 34-25-5D            (hex)		Shenzhen Loadcom Technology Co.,Ltd
@@ -24241,6 +24301,7 @@
 34-78-77            (hex)		O-Net Communications (Shenzhen) Limited
 34-78-D7            (hex)		Gionee Communication Equipment Co.,Ltd.
 34-79-16            (hex)		Huawei Technologies Co.,Ltd
+34-79-DF            (hex)		Dell Inc.
 34-7A-60            (hex)		Commscope
 34-7C-25            (hex)		Apple, Inc.
 34-7D-53            (hex)		Juniper Networks
@@ -24406,7 +24467,7 @@
 34-C8-D6-20/28      (hex)		Guangzhou Linkpi Technology Co. Ltd
 34-C8-D6-30/28      (hex)		kratos network pte.ltd.
 34-C8-D6-40/28      (hex)		Chengdu Decentest technology Co., Ltd.
-34-C8-D6-50/28      (hex)		Prizma Group Distribution & Consulting D.O.O - Rubisec
+34-C8-D6-50/28      (hex)		Rubisec Corporation
 34-C8-D6-60/28      (hex)		Signalwing Corporation
 34-C8-D6-70/28      (hex)		ZXCLAA Technology(Suzhou) Co.,Ltd
 34-C8-D6-80/28      (hex)		Illumina
@@ -25150,6 +25211,7 @@
 3A-0E-75            (hex)		Kevcom Llc
 3A-1E-C0            (hex)		Genesis
 3A-27-A5            (hex)		Wootware Computers (Pty) Ltd
+3A-2F-B8            (hex)		Supracontrol d.o.o.
 3A-35-41            (hex)		Raspberry Pi (Trading) Ltd
 3A-5A-27            (hex)		Shenzhen Longsys Electronics Co.,Ltd.
 3A-5E-03            (hex)		Cirrus Data Solutions, Inc
@@ -25642,6 +25704,7 @@
 3C-EA-FB            (hex)		Nse Ag
 3C-EC-DE            (hex)		Fujian Star-Net Communication Co.,Ltd
 3C-EC-EF            (hex)		Super Micro Computer, Inc.
+3C-EF-11            (hex)		Huawei Technologies Co.,Ltd
 3C-EF-42            (hex)		TCT mobile ltd
 3C-EF-8C            (hex)		Zhejiang Dahua Technology Co., Ltd.
 3C-EF-A5            (hex)		Cloud Network Technology Singapore Pte. Ltd.
@@ -25752,6 +25815,7 @@
 40-22-D8            (hex)		Espressif Inc.
 40-22-ED            (hex)		Digital Projection Ltd
 40-23-43            (hex)		Chongqing Fugui Electronics Co.,Ltd.
+40-23-64            (hex)		Serage
 40-24-B2            (hex)		Sichuan AI-Link Technology Co., Ltd.
 40-24-D2            (hex)		Huawei Device Co., Ltd.
 40-25-08            (hex)		Highway 9 Networks, Inc.
@@ -26814,6 +26878,7 @@
 44-3E-07            (hex)		Electrolux
 44-3E-8A            (hex)		Texas Instruments
 44-3E-B2            (hex)		DEOTRON Co., LTD.
+44-40-AB            (hex)		ASUSTek COMPUTER INC.
 44-41-F0            (hex)		zte corporation
 44-42-01            (hex)		Amazon Technologies Inc.
 44-42-2F            (hex)		Testop Co.,Ltd.
@@ -27035,6 +27100,7 @@
 44-AE-AB            (hex)		Guangdong Oppo Mobile Telecommunications Corp.,Ltd
 44-AF-28            (hex)		Intel Corporate
 44-B1-76            (hex)		Espressif Inc.
+44-B2-08            (hex)		Mellanox Technologies, Inc.
 44-B2-95            (hex)		Sichuan AI-Link Technology Co., Ltd.
 44-B3-2D            (hex)		Tp-Link Technologies Co.,Ltd.
 44-B3-82            (hex)		Kuang-chi Institute of Advanced Technology
@@ -27298,6 +27364,7 @@
 48-35-43            (hex)		Guangdong Oppo Mobile Telecommunications Corp.,Ltd
 48-35-84            (hex)		Huawei Device Co., Ltd.
 48-35-AB            (hex)		Apple, Inc.
+48-35-B6            (hex)		Silicon Laboratories
 48-36-5F            (hex)		Wintecronics Ltd.
 48-38-71            (hex)		Huawei Device Co., Ltd.
 48-38-B6            (hex)		Auhui Taoyun Technology Co., Ltd
@@ -27387,6 +27454,7 @@
 48-5F-DF            (hex)		zte corporation
 48-60-5F            (hex)		LG Electronics (Mobile Communications)
 48-60-BC            (hex)		Apple, Inc.
+48-60-CB            (hex)		Nanjing RISC-V Institute Co., Ltd.
 48-61-A3            (hex)		Concern "Axion" JSC
 48-61-EE            (hex)		Samsung Electronics Co.,Ltd
 48-62-64            (hex)		Arlo Technology
@@ -27409,6 +27477,7 @@
 48-65-EE-E0/28      (hex)		Cnu
 48-68-34            (hex)		Silicon Motion, Inc.
 48-68-4A            (hex)		Intel Corporate
+48-68-C6            (hex)		NXP Semiconductors Germany GmbH
 48-6B-2C            (hex)		Bbk Educational Electronics Corp.,Ltd.
 48-6B-91            (hex)		Fleetwood Group Inc.
 48-6D-BB            (hex)		Vestel Elektronik San ve Tic. A.S.
@@ -27709,6 +27778,7 @@
 4A-07-D6            (hex)		IEEE 802.1 Working Group
 4A-15-40            (hex)		sas de la Halle aux Fours
 4A-19-1B            (hex)		ZigBee Alliance
+4A-52-66            (hex)		Last Lock Inc
 4A-59-09            (hex)		Miwa Lock Co.,Ltd.
 4A-5A-6F            (hex)		Applied Materials
 4A-5A-A9            (hex)		GoCodeIT Inc
@@ -27830,6 +27900,7 @@
 4C-45-53            (hex)		Silicon Laboratories
 4C-45-76            (hex)		China Mobile(Hangzhou) Information Technology Co.,Ltd.
 4C-46-D1            (hex)		Guangzhou V-Solution Telecommunication Technology Co.,Ltd.
+4C-48-D4            (hex)		Huawei Technologies Co.,Ltd
 4C-48-DA            (hex)		Beijing Autelan Technology Co.,Ltd
 4C-49-29            (hex)		TCL King Electrical Appliances(Huizhou)Co.,Ltd
 4C-49-4F            (hex)		zte corporation
@@ -27862,6 +27933,7 @@
 4C-50-77            (hex)		Huawei Device Co., Ltd.
 4C-50-DD            (hex)		Hui Zhou Gaoshengda Technology Co.,LTD
 4C-50-F1            (hex)		Guangdong Oppo Mobile Telecommunications Corp.,Ltd
+4C-51-49            (hex)		Gsd Viet Nam Technology Company Limited
 4C-52-62            (hex)		Fujitsu Technology Solutions GmbH
 4C-52-EC            (hex)		SOLARWATT GmbH
 4C-53-69            (hex)		YanFeng Visteon(ChongQing) Automotive Electronic Co.,Ltd
@@ -27900,6 +27972,7 @@
 4C-63-AD            (hex)		Huawei Device Co., Ltd.
 4C-63-EB            (hex)		Application Solutions (Electronics and Vision) Ltd
 4C-64-60            (hex)		Itel Mobile Limited
+4C-64-C9            (hex)		Huawei Device Co., Ltd.
 4C-64-D9            (hex)		Guangdong Leawin Group Co., Ltd
 4C-65-A8-00/28      (hex)		WELT Corporation
 4C-65-A8-10/28      (hex)		Beijing Bluehalo Internet Inc.
@@ -28083,6 +28156,7 @@
 4C-A3-A7            (hex)		Tecno Mobile Limited
 4C-A5-15            (hex)		Baikal Electronics JSC
 4C-A5-6D            (hex)		Samsung Electronics Co.,Ltd
+4C-A6-37            (hex)		Hisense Home Appliances Group Co.,Ltd.Qingdao Branch
 4C-A6-4D            (hex)		Cisco Systems, Inc
 4C-A7-4B            (hex)		Alcatel Lucent
 4C-A9-19            (hex)		Tuya Smart Inc.
@@ -28103,6 +28177,7 @@
 4C-AE-31            (hex)		ShengHai Electronics (Shenzhen) Ltd
 4C-AE-A3            (hex)		Hewlett Packard Enterprise
 4C-AE-EC            (hex)		Guangzhou limee technology co.,LTD
+4C-AF-8E            (hex)		Huawei Technologies Co.,Ltd
 4C-B0-08            (hex)		Shenzhen Gwelltimes Technology Co.,Ltd
 4C-B0-4A            (hex)		Intel Corporate
 4C-B0-87            (hex)		Huawei Technologies Co.,Ltd
@@ -28224,6 +28299,7 @@
 4C-E1-76            (hex)		Cisco Systems, Inc
 4C-E1-9E            (hex)		Tecno Mobile Limited
 4C-E1-BB            (hex)		Zhuhai HiFocus Technology Co., Ltd.
+4C-E2-0C            (hex)		New H3C Technologies Co., Ltd
 4C-E2-0F            (hex)		Xiaomi Communications Co Ltd
 4C-E2-F1            (hex)		Udino srl
 4C-E4-B6            (hex)		Motorola Mobility LLC, a Lenovo Company
@@ -28379,6 +28455,7 @@
 50-23-6D            (hex)		Nintendo Co.,Ltd
 50-23-A2            (hex)		Apple, Inc.
 50-25-2B            (hex)		Nethra Imaging Incorporated
+50-25-FE            (hex)		Huawei Device Co., Ltd.
 50-26-90            (hex)		Fujitsu Limited
 50-26-D2            (hex)		AVIRE Trading Limited
 50-26-EF            (hex)		Murata Manufacturing Co., Ltd.
@@ -28496,6 +28573,7 @@
 50-56-63            (hex)		Texas Instruments
 50-56-A8            (hex)		Jollyboys Ltd
 50-56-BF            (hex)		Samsung Electronics Co.,Ltd
+50-57-16            (hex)		Mellanox Technologies, Inc.
 50-57-8A            (hex)		Apple, Inc.
 50-57-9C            (hex)		Seiko Epson Corporation
 50-57-A8            (hex)		Cisco Systems, Inc
@@ -28811,6 +28889,7 @@
 50-EE-87            (hex)		Hpro
 50-EE-9B            (hex)		AltoBeam Inc.
 50-EE-B5            (hex)		Texas Instruments
+50-EE-F8            (hex)		Xiaomi Communications Co Ltd
 50-F0-03            (hex)		Open Stack, Inc.
 50-F0-D3            (hex)		Samsung Electronics Co.,Ltd
 50-F1-4A            (hex)		Texas Instruments
@@ -28975,6 +29054,7 @@
 54-2B-1C            (hex)		Amazon Technologies Inc.
 54-2B-57            (hex)		Night Owl SP
 54-2B-76            (hex)		zte corporation
+54-2B-88            (hex)		Espressif Systems (Singapore) Pte. Ltd
 54-2B-8D            (hex)		Apple, Inc.
 54-2B-DE            (hex)		New H3C Technologies Co., Ltd
 54-2C-EA            (hex)		Protectron
@@ -29008,6 +29088,7 @@
 54-3E-64            (hex)		Fiberhome Telecommunication Technologies Co.,LTD
 54-40-AD            (hex)		Samsung Electronics Co.,Ltd
 54-42-49            (hex)		Sony Corporation
+54-43-87            (hex)		Huawei Device Co., Ltd.
 54-43-B2            (hex)		Espressif Inc.
 54-44-08            (hex)		Nokia Corporation
 54-44-3B            (hex)		Huawei Technologies Co.,Ltd
@@ -29389,6 +29470,7 @@
 58-1F-19            (hex)		EMH Metering GmbH & Co. KG
 58-1F-28            (hex)		Huawei Technologies Co.,Ltd
 58-1F-67            (hex)		Open-m technology limited
+58-1F-8E            (hex)		Huawei Technologies Co.,Ltd
 58-1F-AA            (hex)		Apple, Inc.
 58-1F-EF            (hex)		Tuttnaer LTD
 58-20-59            (hex)		Xiaomi Communications Co Ltd
@@ -29448,6 +29530,7 @@
 58-2F-F7            (hex)		Sagemcom Broadband SAS
 58-30-5B            (hex)		Shanghai Junqian Sensing Technology Co.,LTD
 58-30-6E            (hex)		Nokia
+58-30-AC            (hex)		Quectel Wireless Solutions Co.,Ltd.
 58-31-12            (hex)		Drust
 58-32-77            (hex)		Reliance Communications LLC
 58-34-3B            (hex)		Glovast Technology Ltd.
@@ -29666,6 +29749,7 @@
 58-9B-4A            (hex)		DWnet Technologies(Suzhou) Corporation
 58-9B-F7            (hex)		Hefei Radio Communication Technology Co., Ltd
 58-9C-FC            (hex)		FreeBSD Foundation
+58-9D-44            (hex)		Raycon
 58-9E-C6            (hex)		Gigaset Technologies GmbH
 58-A0-23            (hex)		Intel Corporate
 58-A0-CB            (hex)		TrackNet, Inc
@@ -29673,6 +29757,7 @@
 58-A2-B5            (hex)		LG Electronics (Mobile Communications)
 58-A2-E1            (hex)		Mellanox Technologies, Inc.
 58-A4-8E            (hex)		PixArt Imaging Inc.
+58-A5-05            (hex)		MeLE Technologies(Shenzhen)Co.,Ltd.
 58-A6-39            (hex)		Samsung Electronics Co.,Ltd
 58-A7-48            (hex)		Lytx
 58-A7-6F            (hex)		iD corporation
@@ -30016,6 +30101,7 @@
 5C-56-A4            (hex)		Wanan Hongsheng Electronic Co.Ltd
 5C-56-ED            (hex)		3pleplay Electronics Private Limited
 5C-57-1A            (hex)		Commscope
+5C-57-9B            (hex)		Cisco Meraki
 5C-57-9E            (hex)		Chiun Mai Communication System, Inc
 5C-57-C8            (hex)		Nokia Corporation
 5C-58-19            (hex)		Jingsheng Technology Co., Ltd.
@@ -30100,6 +30186,21 @@
 5C-6B-32            (hex)		Texas Instruments
 5C-6B-4F            (hex)		Hello Inc.
 5C-6B-D7            (hex)		Foshan VIOMI Electric Appliance Technology Co. Ltd.
+5C-6C-BB-00/28      (hex)		DataByte Storage Technology
+5C-6C-BB-10/28      (hex)		Annapurna labs
+5C-6C-BB-20/28      (hex)		Shenzhen Dangzhi Technology Co., Ltd.
+5C-6C-BB-30/28      (hex)		Data Knox Dms Private Limited
+5C-6C-BB-40/28      (hex)		Xieneix LLC
+5C-6C-BB-50/28      (hex)		Lvt
+5C-6C-BB-60/28      (hex)		Sst Automation Co.,Ltd
+5C-6C-BB-70/28      (hex)		Shenzhen Electron Technology Co., LTD.
+5C-6C-BB-80/28      (hex)		Private
+5C-6C-BB-90/28      (hex)		Certaintek Co.,Ltd.
+5C-6C-BB-A0/28      (hex)		Entrust Security UK Limited
+5C-6C-BB-B0/28      (hex)		BackburnerLabs
+5C-6C-BB-C0/28      (hex)		Swegon ILTO Oy
+5C-6C-BB-D0/28      (hex)		Vasco Electronics S.A.
+5C-6C-BB-E0/28      (hex)		Shenzhen Xiangyou IoT Co.,Ltd.
 5C-6D-20            (hex)		Hon Hai Precision Ind. Co.,Ltd.
 5C-6F-4F            (hex)		S.A. Sistel
 5C-6F-69            (hex)		Broadcom Limited
@@ -30229,9 +30330,11 @@
 5C-AA-A2            (hex)		Celestica Platform and Cloud Solution Malaysia Sdn Bhd
 5C-AA-FD            (hex)		Sonos, Inc.
 5C-AB-22-00/28      (hex)		InfraShield Inc.
+5C-AB-22-10/28      (hex)		MDA SatConn UK
 5C-AB-22-20/28      (hex)		Santiam Labs
 5C-AB-22-30/28      (hex)		Xiamen Joint Tech. CO.,Ltd.
 5C-AB-22-40/28      (hex)		Comet Technologies Denmark A/S
+5C-AB-22-50/28      (hex)		Cyngrox Private Limited
 5C-AB-22-60/28      (hex)		Shanghai Jiweijiu Intelligent Technology Co., Ltd.
 5C-AB-22-70/28      (hex)		Chubb France
 5C-AB-22-80/28      (hex)		FEEL Group LLC
@@ -30240,6 +30343,7 @@
 5C-AB-22-B0/28      (hex)		Digicare Biomedical Technology, Inc.
 5C-AB-22-C0/28      (hex)		Link-Card Tech Co.Ltd.
 5C-AB-22-D0/28      (hex)		Stadium Grow Lighting B.V
+5C-AB-22-E0/28      (hex)		Private
 5C-AC-3D            (hex)		Samsung Electronics Co.,Ltd
 5C-AC-4C            (hex)		Hon Hai Precision Ind. Co.,Ltd.
 5C-AD-76            (hex)		Shenzhen TCL New Technology Co., Ltd
@@ -30324,6 +30428,7 @@
 5C-DC-49            (hex)		Samsung Electronics Co.,Ltd
 5C-DC-96            (hex)		Arcadyan Corporation
 5C-DD-70            (hex)		Hangzhou H3C Technologies Co., Limited
+5C-DD-CB            (hex)		Silicon Laboratories
 5C-DE-34            (hex)		Shenzhen Mercury Communication Technologies Co.,Ltd.
 5C-DF-89            (hex)		Ruckus Wireless
 5C-DF-B8            (hex)		Shenzhen Unionmemory Information System Limited
@@ -30557,6 +30662,7 @@
 60-3E-CA            (hex)		Cambridge Medical Robotics Ltd
 60-3F-C5            (hex)		Cox Co., Ltd
 60-3F-FB            (hex)		Telink Micro LLC
+60-41-5A            (hex)		Google, Inc.
 60-42-7F            (hex)		Shenzhen Chuangwei-Rgb Electronics Co.,Ltd
 60-44-7A            (hex)		Water-i.d. GmbH
 60-44-F5            (hex)		Easy Digital Ltd.
@@ -30688,6 +30794,7 @@
 60-8C-E6            (hex)		Commscope
 60-8D-17            (hex)		Sentrus Government Systems Division, Inc
 60-8D-26            (hex)		Arcadyan Corporation
+60-8D-28            (hex)		Motorola Mobility LLC, a Lenovo Company
 60-8E-08            (hex)		Samsung Electronics Co.,Ltd
 60-8F-5C            (hex)		Samsung Electronics Co.,Ltd
 60-8F-A4            (hex)		Nokia Solutions and Networks GmbH & Co. KG
@@ -31015,6 +31122,7 @@
 64-2D-B7            (hex)		Seungil Electronics
 64-2E-41            (hex)		Huawei Technologies Co.,Ltd
 64-2F-1C            (hex)		Huawei Technologies Co.,Ltd
+64-2F-4F            (hex)		Microsoft Corporation
 64-2F-C7            (hex)		New H3C Technologies Co., Ltd
 64-31-35            (hex)		Apple, Inc.
 64-31-36            (hex)		Mellanox Technologies, Inc.
@@ -31568,6 +31676,7 @@
 68-52-10            (hex)		MCS Logic
 68-52-D6            (hex)		UGame Technology Co.,Ltd
 68-53-6C            (hex)		SPnS Co.,Ltd
+68-53-70            (hex)		Chipsea Technologies (Shenzhen) Corp.
 68-53-77            (hex)		Bouffalo Lab (Nanjing) Co., Ltd.
 68-53-88            (hex)		P&S Technology
 68-53-9D            (hex)		EM Microelectronic
@@ -31800,6 +31909,7 @@
 68-D4-82            (hex)		Shenzhen Gongjin Electronics Co.,Lt
 68-D4-8B            (hex)		Hailo Technologies Ltd.
 68-D6-ED            (hex)		GooWi Wireless Technology Co., Limited
+68-D7-70            (hex)		IoTronix Technologies Sdn. Bhd.
 68-D7-9A            (hex)		Ubiquiti Inc
 68-D9-25            (hex)		ProSys Development Services
 68-D9-27            (hex)		Huawei Technologies Co.,Ltd
@@ -32192,6 +32302,7 @@
 6C-78-C1            (hex)		Juniper Networks
 6C-79-B8            (hex)		Texas Instruments
 6C-7A-63            (hex)		Arista Networks
+6C-7C-FD            (hex)		eero inc.
 6C-7D-B7            (hex)		Cisco Meraki
 6C-7E-67            (hex)		Apple, Inc.
 6C-7F-0C            (hex)		Cisco Meraki
@@ -32349,6 +32460,7 @@
 6C-D1-E5            (hex)		Huawei Technologies Co.,Ltd
 6C-D2-BA            (hex)		zte corporation
 6C-D3-EE            (hex)		Zimi Corporation
+6C-D4-41            (hex)		Tech4home, Lda
 6C-D5-52            (hex)		Shenzhen Bilian Electronic Co.，Ltd
 6C-D6-30            (hex)		Rootous System Co.,Ltd
 6C-D6-3F            (hex)		Huawei Technologies Co.,Ltd
@@ -32549,6 +32661,7 @@
 70-3A-CB            (hex)		Google, Inc.
 70-3A-D8            (hex)		Shenzhen Afoundry Electronic Co., Ltd
 70-3C-03            (hex)		RadiAnt Co.,Ltd
+70-3C-07            (hex)		Dongguan Huayin Electronic Technology Co., Ltd.
 70-3C-39            (hex)		SEAWING Kft
 70-3C-69            (hex)		Apple, Inc.
 70-3D-15            (hex)		Hangzhou H3C Technologies Co., Limited
@@ -32722,6 +32835,7 @@
 70-7E-43            (hex)		Commscope
 70-7E-DA            (hex)		Gsd Viet Nam Technology Company Limited
 70-7E-DE            (hex)		Nastec Ltd.
+70-7F-7D            (hex)		Infinix mobility limited
 70-7F-F2            (hex)		Telechips, Inc.
 70-81-05            (hex)		Cisco Systems, Inc
 70-81-85            (hex)		New H3C Technologies Co., Ltd
@@ -35475,7 +35589,7 @@
 70-B3-D5-A5-D0/36   (hex)		Position Imaging
 70-B3-D5-A5-E0/36   (hex)		ConectaIP Tecnologia S.L.
 70-B3-D5-A5-F0/36   (hex)		Daatrics LTD
-70-B3-D5-A6-00/36   (hex)		Pneumax S.p.A.
+70-B3-D5-A6-00/36   (hex)		Pneumax Spa
 70-B3-D5-A6-10/36   (hex)		Omsk Manufacturing Association named after A.S. Popov
 70-B3-D5-A6-20/36   (hex)		Environexus
 70-B3-D5-A6-30/36   (hex)		DesignA Electronics Limited
@@ -36933,9 +37047,11 @@
 70-BC-48            (hex)		Cisco Systems, Inc
 70-BD-96            (hex)		Cisco Systems, Inc
 70-BD-D2            (hex)		Adva Network Security GmbH
+70-BE-8E            (hex)		Huawei Device Co., Ltd.
 70-BF-3E            (hex)		Charles River Laboratories
 70-BF-92            (hex)		GN Audio A/S
 70-C2-88            (hex)		Intel Corporate
+70-C3-BE            (hex)		Ingram Micro Services
 70-C5-9C            (hex)		Silicon Laboratories
 70-C6-AC            (hex)		Bosch Automotive Aftermarket
 70-C6-DD            (hex)		New H3C Technologies Co., Ltd
@@ -37214,6 +37330,7 @@
 74-3E-2B            (hex)		Ruckus Wireless
 74-3E-39            (hex)		YUSUR Technology Co., Ltd.
 74-3E-CB            (hex)		Gentrice tech
+74-3E-EA            (hex)		zte corporation
 74-3F-8E            (hex)		Apple, Inc.
 74-3F-C2            (hex)		Hangzhou Hikvision Digital Technology Co.,Ltd.
 74-40-BB            (hex)		Hon Hai Precision Ind. Co.,Ltd.
@@ -37368,6 +37485,7 @@
 74-8B-23            (hex)		Samsung Electronics Co.,Ltd
 74-8B-29            (hex)		Micobiomed
 74-8B-34            (hex)		Shanghai Smart System Technology Co., Ltd
+74-8B-7F            (hex)		Skullcandy
 74-8D-08            (hex)		Apple, Inc.
 74-8D-AA            (hex)		Huawei Technologies Co.,Ltd
 74-8E-08            (hex)		Bestek Corp.
@@ -37465,6 +37583,7 @@
 74-BA-DB            (hex)		Longconn Electornics(shenzhen)Co.,Ltd
 74-BB-D3            (hex)		Shenzhen xeme Communication Co., Ltd.
 74-BC-6B            (hex)		Intel Corporate
+74-BC-BC            (hex)		Photonic Technologies(Shanghai) Co.,Ltd.
 74-BE-08            (hex)		ATEK Products, LLC
 74-BE-F3            (hex)		Motorola Mobility LLC, a Lenovo Company
 74-BF-A1            (hex)		Hyunteck
@@ -37529,6 +37648,7 @@
 74-DD-CB            (hex)		China Leadshine Technology Co.,Ltd
 74-DD-F0            (hex)		Shen Zhen Tenda Technology Co.,Ltd
 74-DE-2B            (hex)		Liteon Technology Corporation
+74-DF-B9            (hex)		Cisco Systems, Inc
 74-DF-BF            (hex)		Liteon Technology Corporation
 74-E0-6E            (hex)		Ergophone GmbH
 74-E1-47            (hex)		Guangdong Oppo Mobile Telecommunications Corp.,Ltd
@@ -37998,6 +38118,7 @@
 78-9E-D0            (hex)		Samsung Electronics Co.,Ltd
 78-9F-38            (hex)		Shenzhen Feasycom Co., Ltd
 78-9F-4C            (hex)		HOERBIGER Elektronik GmbH
+78-9F-5B            (hex)		Huawei Technologies Co.,Ltd
 78-9F-6A            (hex)		Ruckus Wireless
 78-9F-70            (hex)		Apple, Inc.
 78-9F-87            (hex)		Siemens AG I IA PP PRM
@@ -38185,6 +38306,7 @@
 78-DD-D9            (hex)		Guangzhou Shiyuan Electronics Co., Ltd.
 78-DE-E4            (hex)		Texas Instruments
 78-DF-72            (hex)		Shanghai Imilab Technology Co.Ltd
+78-E0-4D            (hex)		Sony Interactive Entertainment Inc.
 78-E0-C5            (hex)		Samsung Electronics Co.,Ltd
 78-E1-03            (hex)		Amazon Technologies Inc.
 78-E1-67            (hex)		Launch Tech Co., Ltd.
@@ -38260,6 +38382,7 @@
 7A-4D-2F            (hex)		Open Compute Project
 7A-84-F0            (hex)		McDowell Signal Processing, LLC (dba McDSP)
 7A-8D-D1            (hex)		TePS'EG
+7A-8F-27            (hex)		Mirai Speaker Inc.
 7A-AB-77            (hex)		Orange
 7A-B2-30            (hex)		European Telecommunications Standards Institute
 7A-F9-55            (hex)		Relay, Inc.
@@ -38525,6 +38648,7 @@
 7C-7D-3D            (hex)		Huawei Technologies Co.,Ltd
 7C-7D-41            (hex)		Jinmuyu Electronics Co., Ltd.
 7C-7E-F9            (hex)		eero inc.
+7C-81-AA            (hex)		Shenzhen Enrigin Technology Co. ,Ltd.
 7C-82-2D            (hex)		Nortec
 7C-82-74            (hex)		Shenzhen Hikeen Technology CO.,LTD
 7C-83-06            (hex)		Glen Dimplex Nordic as
@@ -38928,6 +39052,7 @@
 80-23-95            (hex)		AVM Audiovisuelles Marketing und Computersysteme GmbH
 80-24-8F            (hex)		Cisco Systems, Inc
 80-25-11            (hex)		Itel Mobile Limited
+80-25-D2            (hex)		Huawei Technologies Co.,Ltd
 80-26-89            (hex)		D-Link International
 80-27-6C            (hex)		Cisco Systems, Inc
 80-28-3C            (hex)		Sonova AG
@@ -39057,6 +39182,7 @@
 80-6D-DE            (hex)		Beken Corporation
 80-6F-1C            (hex)		Huawei Device Co., Ltd.
 80-6F-B0            (hex)		Texas Instruments
+80-70-39            (hex)		Huawei Device Co., Ltd.
 80-71-1F            (hex)		Juniper Networks
 80-71-7A            (hex)		Huawei Technologies Co.,Ltd
 80-72-15            (hex)		Sky Uk Limited
@@ -39352,6 +39478,7 @@
 80-FB-F1            (hex)		Freescale Semiconductor (China) Ltd.
 80-FD-7A            (hex)		BLU Products Inc
 80-FD-7B            (hex)		BLU Products Inc
+80-FF-60            (hex)		Huawei Technologies Co.,Ltd
 80-FF-A8            (hex)		Unidis
 84-00-2D            (hex)		Pegatron Corporation
 84-00-55            (hex)		VusionGroup
@@ -39490,6 +39617,7 @@
 84-3E-92            (hex)		Huawei Technologies Co.,Ltd
 84-3F-4E            (hex)		Tri-Tech Manufacturing, Inc.
 84-40-76            (hex)		Drivenets
+84-41-3C            (hex)		New H3C Technologies Co., Ltd
 84-41-67            (hex)		Apple, Inc.
 84-44-64            (hex)		ServerU Inc
 84-44-AF            (hex)		Zhejiang Tmall Technology Co., Ltd.
@@ -39547,6 +39675,7 @@
 84-6A-66            (hex)		Sumitomo Kizai Co.,Ltd.
 84-6A-ED            (hex)		Wireless Tsukamoto.,co.LTD
 84-6B-48            (hex)		ShenZhen EepuLink Co., Ltd.
+84-6E-2F            (hex)		Ohsung
 84-6E-B1            (hex)		Park Assist LLC
 84-6E-BC            (hex)		Nokia Solutions and Networks India Private Limited
 84-6F-CE            (hex)		Guangdong Oppo Mobile Telecommunications Corp.,Ltd
@@ -39656,6 +39785,7 @@
 84-97-B8            (hex)		Memjet Inc.
 84-98-66            (hex)		Samsung Electronics Co.,Ltd
 84-98-A7            (hex)		Texas Instruments
+84-9A-10            (hex)		Kingtype Technologies corp.,Ltd.
 84-9A-40            (hex)		Hangzhou Hikvision Digital Technology Co.,Ltd.
 84-9C-02            (hex)		Druid Software
 84-9C-A4            (hex)		Mimosa Networks
@@ -39735,11 +39865,13 @@
 84-BB-26            (hex)		Texas Instruments
 84-BB-69            (hex)		Commscope
 84-BE-52            (hex)		Huawei Technologies Co.,Ltd
+84-BE-80            (hex)		Unionman Technology Co.,Ltd
 84-BE-8B            (hex)		Chengdu Geeker Technology Co., Ltd.
 84-C0-65            (hex)		Nintendo Co.,Ltd
 84-C0-EF            (hex)		Samsung Electronics Co.,Ltd
 84-C1-C1            (hex)		Juniper Networks
 84-C2-E4            (hex)		Jiangsu Qinheng Co., Ltd.
+84-C3-00            (hex)		Shenzhen SDMC Technology CP,.LTD
 84-C3-E8            (hex)		Vaillant GmbH
 84-C5-A6            (hex)		Intel Corporate
 84-C6-65            (hex)		Taicang T&W Electronics
@@ -40027,6 +40159,7 @@
 88-54-1F            (hex)		Google, Inc.
 88-54-6B            (hex)		Texas Instruments
 88-54-8E            (hex)		vivo Mobile Communication Co., Ltd.
+88-54-E0            (hex)		Xiaomi Communications Co Ltd
 88-56-A6            (hex)		Espressif Inc.
 88-57-1D            (hex)		Seongji Industry Company
 88-57-21            (hex)		Espressif Inc.
@@ -40143,6 +40276,7 @@
 88-89-14            (hex)		All Components Incorporated
 88-89-2F            (hex)		Huawei Technologies Co.,Ltd
 88-89-64            (hex)		GSI Electronics Inc.
+88-8A-F5            (hex)		Intel Corporate
 88-8B-5D            (hex)		Storage Appliance Corporation
 88-8C-19            (hex)		Brady Corp Asia Pacific Ltd
 88-8C-1B            (hex)		EM Microelectronic
@@ -40255,6 +40389,7 @@
 88-B8-63            (hex)		Hisense Visual Technology Co.,Ltd
 88-B8-6F            (hex)		Infinix mobility limited
 88-B8-D0            (hex)		Dongguan Koppo Electronic Co.,Ltd
+88-B8-F7            (hex)		NVIDIA Corporation
 88-B9-45            (hex)		Apple, Inc.
 88-B9-51            (hex)		Xiaomi Communications Co Ltd
 88-B9-B8            (hex)		NXP Semiconductors Taiwan Ltd.
@@ -40385,6 +40520,7 @@
 8A-07-75            (hex)		Horys Technologies Llc
 8A-0A-F7            (hex)		Montage Technology Co,.LTD
 8A-34-BC            (hex)		Fiberworks AS
+8A-4C-F8            (hex)		Unseen Reality Inc.
 8A-4F-8B            (hex)		Irdeto
 8A-7D-B3            (hex)		Evolv Technology, Inc.
 8A-85-2E            (hex)		Kampr Systems
@@ -40404,6 +40540,7 @@
 8C-04-BA            (hex)		Dell Inc.
 8C-04-FF            (hex)		Vantiva USA LLC
 8C-05-28            (hex)		Shen Zhen Tenda Technology Co.,Ltd
+8C-05-4D            (hex)		Huawei Technologies Co.,Ltd
 8C-05-51            (hex)		Koubachi AG
 8C-05-72            (hex)		Huawei Device Co., Ltd.
 8C-06-CB            (hex)		Toradex AG
@@ -40500,6 +40637,7 @@
 8C-1F-64-00-00/36   (hex)		Suzhou Xingxiangyi Precision Manufacturing Co.,Ltd.
 8C-1F-64-00-10/36   (hex)		HYFIX Spatial Intelligence
 8C-1F-64-00-30/36   (hex)		Brighten Controls LLP
+8C-1F-64-00-50/36   (hex)		H Nu Pty Ltd
 8C-1F-64-00-60/36   (hex)		Dunasys Ingenierie
 8C-1F-64-00-70/36   (hex)		Intown Co., Ltd.
 8C-1F-64-00-90/36   (hex)		Converging Systems Inc.
@@ -40598,6 +40736,7 @@
 8C-1F-64-08-50/36   (hex)		Sorb Engineering Llc
 8C-1F-64-08-60/36   (hex)		WEPTECH elektronik GmbH
 8C-1F-64-08-70/36   (hex)		Benchmark Electronics BV
+8C-1F-64-08-80/36   (hex)		JTL Systems Ltd.
 8C-1F-64-08-90/36   (hex)		Anser-Net Co., Ltd
 8C-1F-64-08-B0/36   (hex)		Shanghai Shenxu Technology Co., Ltd
 8C-1F-64-08-C0/36   (hex)		eviateg GmbH
@@ -40711,9 +40850,11 @@
 8C-1F-64-11-80/36   (hex)		Automata GmbH & Co. KG
 8C-1F-64-11-90/36   (hex)		Foxconn Technology Co., Ltd.
 8C-1F-64-11-B0/36   (hex)		Power Electronics Espana, S.L.
+8C-1F-64-11-C0/36   (hex)		WITCON Co., Ltd.
 8C-1F-64-11-E0/36   (hex)		Infosoft Digital Design and Services P L
 8C-1F-64-11-F0/36   (hex)		NodeUDesign
 8C-1F-64-12-10/36   (hex)		Hefei EverACQ Technology Co., LTD
+8C-1F-64-12-20/36   (hex)		ArgusEye Tech. INC
 8C-1F-64-12-30/36   (hex)		GeneSys Elektronik GmbH
 8C-1F-64-12-50/36   (hex)		Hangzhou Sciener Smart Technology Co., Ltd.
 8C-1F-64-12-60/36   (hex)		Harvest Technology Pty Ltd
@@ -40725,6 +40866,7 @@
 8C-1F-64-12-E0/36   (hex)		inomatic GmbH
 8C-1F-64-12-F0/36   (hex)		MB connect line GmbH
 8C-1F-64-13-00/36   (hex)		Vigor Electric Corp.
+8C-1F-64-13-20/36   (hex)		Shenzhen Enatel Electronics Co,ltd.
 8C-1F-64-13-30/36   (hex)		Vtron Pty Ltd
 8C-1F-64-13-40/36   (hex)		LyconSys GmbH & Co.KG
 8C-1F-64-13-50/36   (hex)		Yuval Fichman
@@ -40737,7 +40879,7 @@
 8C-1F-64-13-F0/36   (hex)		Elsist Srl
 8C-1F-64-14-00/36   (hex)		RF-Tuote Oy
 8C-1F-64-14-10/36   (hex)		Code Blue Corporation
-8C-1F-64-14-30/36   (hex)		ChamSys
+8C-1F-64-14-30/36   (hex)		Chamsys Ltd
 8C-1F-64-14-40/36   (hex)		Langfang ENN lntelligent Technology Co.,Ltd.
 8C-1F-64-14-50/36   (hex)		Spectrum FiftyNine BV
 8C-1F-64-14-60/36   (hex)		Zhongrun Xinchan (Beijing) Technology Co., Ltd
@@ -40756,6 +40898,7 @@
 8C-1F-64-15-C0/36   (hex)		Tron Future Tech Inc.
 8C-1F-64-15-D0/36   (hex)		Nhoa Energy Srl
 8C-1F-64-15-E0/36   (hex)		Dynomotion, Inc
+8C-1F-64-16-20/36   (hex)		Texas Space Communications, Inc
 8C-1F-64-16-40/36   (hex)		Revo - Tec GmbH
 8C-1F-64-16-60/36   (hex)		Hikari Alphax Inc.
 8C-1F-64-16-80/36   (hex)		JAPAN ID Co., Ltd.
@@ -40767,6 +40910,7 @@
 8C-1F-64-16-F0/36   (hex)		Codasip s.r.o.
 8C-1F-64-17-00/36   (hex)		Fracarro Radioindustrie Srl
 8C-1F-64-17-10/36   (hex)		Maxphotoics GmbH
+8C-1F-64-17-20/36   (hex)		OPEN Alliance
 8C-1F-64-17-30/36   (hex)		iPronics
 8C-1F-64-17-40/36   (hex)		KST technology
 8C-1F-64-17-50/36   (hex)		Wuhan YiValley Opto-electric technology Co.,Ltd
@@ -40789,6 +40933,7 @@
 8C-1F-64-18-90/36   (hex)		Herutu Electronics Corporation
 8C-1F-64-18-A0/36   (hex)		Network Rail
 8C-1F-64-18-B0/36   (hex)		M-Pulse GmbH & Co.KG
+8C-1F-64-18-C0/36   (hex)		Cence Power Inc.
 8C-1F-64-18-E0/36   (hex)		J1-LED Intelligent Transport Systems Pty Ltd
 8C-1F-64-19-00/36   (hex)		Wesync
 8C-1F-64-19-30/36   (hex)		Sicon srl
@@ -40937,6 +41082,7 @@
 8C-1F-64-26-90/36   (hex)		Sicon srl
 8C-1F-64-26-B0/36   (hex)		Profcon AB
 8C-1F-64-26-C0/36   (hex)		Diatech co.,ltd.
+8C-1F-64-26-D0/36   (hex)		Blueprint Subsea
 8C-1F-64-26-E0/36   (hex)		Koizumi Lighting Technology Corp.
 8C-1F-64-26-F0/36   (hex)		QUISS GmbH
 8C-1F-64-27-00/36   (hex)		Xi‘an Hangguang Satellite and Control Technology Co.,Ltd
@@ -40953,6 +41099,7 @@
 8C-1F-64-27-F0/36   (hex)		Whizz Systems Inc.
 8C-1F-64-28-00/36   (hex)		Heitec Ag
 8C-1F-64-28-10/36   (hex)		Nvp Teco Ltd
+8C-1F-64-28-20/36   (hex)		LIVTC Portugal, Lda
 8C-1F-64-28-50/36   (hex)		Smart Tech Inc
 8C-1F-64-28-60/36   (hex)		i2s
 8C-1F-64-28-80/36   (hex)		Vision Systems Safety Tech
@@ -41027,6 +41174,7 @@
 8C-1F-64-2E-40/36   (hex)		Vision Systems Safety Tech
 8C-1F-64-2E-50/36   (hex)		GS Elektromedizinsiche Geräte G. Stemple GmbH
 8C-1F-64-2E-80/36   (hex)		Sonora Network Solutions
+8C-1F-64-2E-90/36   (hex)		DataCatcher
 8C-1F-64-2E-C0/36   (hex)		HD Vision Systems GmbH
 8C-1F-64-2E-E0/36   (hex)		Qualitrol LLC
 8C-1F-64-2E-F0/36   (hex)		Invisense AB
@@ -41085,6 +41233,7 @@
 8C-1F-64-33-80/36   (hex)		Rheingold Heavy LLC
 8C-1F-64-33-C0/36   (hex)		Hubris Technologies Private Limited
 8C-1F-64-33-D0/36   (hex)		Arrow (China) Electronics Trading Co., Ltd.
+8C-1F-64-33-E0/36   (hex)		Scanmeg
 8C-1F-64-33-F0/36   (hex)		Lotec Teknoloji Limited Sirketi
 8C-1F-64-34-00/36   (hex)		BRS Sistemas Eletrônicos
 8C-1F-64-34-20/36   (hex)		TimeMachines Inc.
@@ -41102,6 +41251,7 @@
 8C-1F-64-35-00/36   (hex)		biosilver.co.,ltd
 8C-1F-64-35-20/36   (hex)		Mediashare Ltd
 8C-1F-64-35-40/36   (hex)		Paul Tagliamonte
+8C-1F-64-35-50/36   (hex)		Fah Tech Co.,Ltd
 8C-1F-64-35-70/36   (hex)		YUYAMA MFG Co.,Ltd
 8C-1F-64-35-80/36   (hex)		Denso Manufacturing Tennessee
 8C-1F-64-35-90/36   (hex)		Dongguan Ritian Communication Technology Co., Ltd.
@@ -41188,6 +41338,7 @@
 8C-1F-64-3B-B0/36   (hex)		Clausal Computing Oy
 8C-1F-64-3B-D0/36   (hex)		Oriux
 8C-1F-64-3B-E0/36   (hex)		Adit Innovation Private Limited
+8C-1F-64-3B-F0/36   (hex)		KanexPro
 8C-1F-64-3C-00/36   (hex)		Snek
 8C-1F-64-3C-10/36   (hex)		Suzhou Lianshichuangzhi Technology Co., Ltd
 8C-1F-64-3C-20/36   (hex)		Samuel Cosgrove
@@ -41288,6 +41439,7 @@
 8C-1F-64-44-20/36   (hex)		Potter Electric Signal Co. LLC
 8C-1F-64-44-40/36   (hex)		Contrive Srl
 8C-1F-64-44-50/36   (hex)		Figment Design Laboratories
+8C-1F-64-44-60/36   (hex)		Hubbell Power Systems
 8C-1F-64-44-70/36   (hex)		Marvaus Technologies Private Limited
 8C-1F-64-44-80/36   (hex)		Förster-Technik GmbH
 8C-1F-64-44-A0/36   (hex)		Onbitel
@@ -41310,11 +41462,14 @@
 8C-1F-64-46-00/36   (hex)		Solace Systems Inc.
 8C-1F-64-46-10/36   (hex)		Kara Partners LLC
 8C-1F-64-46-20/36   (hex)		Reo Ag
+8C-1F-64-46-30/36   (hex)		Potter Electric Signal Company
 8C-1F-64-46-50/36   (hex)		Ixorigue Technologies Sl
 8C-1F-64-46-60/36   (hex)		Intamsys Technology Co.Ltd
 8C-1F-64-46-A0/36   (hex)		Pharsighted LLC
 8C-1F-64-46-B0/36   (hex)		Persol Excel Hr Partners Co., Ltd.
 8C-1F-64-46-D0/36   (hex)		MB connect line GmbH
+8C-1F-64-46-E0/36   (hex)		Optima Engineering INC.
+8C-1F-64-46-F0/36   (hex)		inomatic GmbH
 8C-1F-64-47-00/36   (hex)		Canfield Scientific Inc
 8C-1F-64-47-10/36   (hex)		Apantac LLC
 8C-1F-64-47-20/36   (hex)		Surge Networks, Inc.
@@ -41331,6 +41486,7 @@
 8C-1F-64-48-00/36   (hex)		Soca Technology Co., Ltd.
 8C-1F-64-48-10/36   (hex)		VirtualV Trading Limited
 8C-1F-64-48-20/36   (hex)		Vismes sarl
+8C-1F-64-48-40/36   (hex)		Shenzhen Yahboom Technology Co.,Ltd.
 8C-1F-64-48-60/36   (hex)		Longhorn lntelligent Tech Co.,Ltd.
 8C-1F-64-48-70/36   (hex)		TECHKON GmbH
 8C-1F-64-48-90/36   (hex)		Hupi
@@ -41378,9 +41534,11 @@
 8C-1F-64-4C-10/36   (hex)		Clock-O-Matic
 8C-1F-64-4C-20/36   (hex)		Laser Imagineering Vertriebs GmbH
 8C-1F-64-4C-40/36   (hex)		Innovative Industries
+8C-1F-64-4C-60/36   (hex)		Shengli Technologies
 8C-1F-64-4C-70/36   (hex)		SBS SpA
 8C-1F-64-4C-90/36   (hex)		Apantac LLC
 8C-1F-64-4C-A0/36   (hex)		North Building Technologies Limited
+8C-1F-64-4C-B0/36   (hex)		Haoyu Intelligent Technonlogy
 8C-1F-64-4C-C0/36   (hex)		Carestream Healthcare International Company Limited
 8C-1F-64-4C-D0/36   (hex)		Guan Show Technologe Co., Ltd.
 8C-1F-64-4C-F0/36   (hex)		Sicon srl
@@ -41403,6 +41561,7 @@
 8C-1F-64-4E-B0/36   (hex)		flsystem
 8C-1F-64-4E-C0/36   (hex)		XOR UK Corporation Limited
 8C-1F-64-4E-D0/36   (hex)		Ventionex Innovations Sdn Bhd
+8C-1F-64-4E-F0/36   (hex)		Crane Nuclear
 8C-1F-64-4F-00/36   (hex)		Tieline Research Pty Ltd
 8C-1F-64-4F-10/36   (hex)		Abbott Diagnostics Technologies AS
 8C-1F-64-4F-20/36   (hex)		Automation Displays Inc.
@@ -41467,6 +41626,7 @@
 8C-1F-64-54-00/36   (hex)		Enclavamientos y Señalización Ferroviaria Enyse S.A.
 8C-1F-64-54-20/36   (hex)		Landis+Gyr Equipamentos de Medição Ltda
 8C-1F-64-54-40/36   (hex)		Tinkerbee Innovations Private Limited
+8C-1F-64-54-50/36   (hex)		Open Radio Systems GmbH
 8C-1F-64-54-60/36   (hex)		DEUTA Werke GmbH
 8C-1F-64-54-80/36   (hex)		Beijing Congyun Technology Co.,Ltd
 8C-1F-64-54-90/36   (hex)		Brad Technology
@@ -41509,6 +41669,7 @@
 8C-1F-64-57-C0/36   (hex)		EA Elektro-Automatik GmbH
 8C-1F-64-57-D0/36   (hex)		ISDI Ltd
 8C-1F-64-57-E0/36   (hex)		Guoqing (shangdong) Information Technology Co.,Ltd
+8C-1F-64-57-F0/36   (hex)		BlueSpace TECHNOLOGY SA
 8C-1F-64-58-00/36   (hex)		SAKURA SEIKI Co., Ltd.
 8C-1F-64-58-10/36   (hex)		SpectraDynamics, Inc.
 8C-1F-64-58-30/36   (hex)		3Egreen tech. Co. Ltd.
@@ -41539,6 +41700,7 @@
 8C-1F-64-5A-80/36   (hex)		Versabyte Data Systems Pvt Ltd
 8C-1F-64-5A-90/36   (hex)		Aktiebolag Solask Energi
 8C-1F-64-5A-A0/36   (hex)		Landis+Gyr Equipamentos de Medição Ltda
+8C-1F-64-5A-B0/36   (hex)		G.O. Engineering GmbH
 8C-1F-64-5A-C0/36   (hex)		YUYAMA MFG Co.,Ltd
 8C-1F-64-5A-D0/36   (hex)		TAKAHATA PRECISION Co., LTD.
 8C-1F-64-5A-E0/36   (hex)		Suzhou Motorcomm Electronic Technology Co., Ltd
@@ -41656,6 +41818,7 @@
 8C-1F-64-64-40/36   (hex)		Dave Srl
 8C-1F-64-64-70/36   (hex)		Senior Group LLC
 8C-1F-64-64-80/36   (hex)		Gridpulse c.o.o.
+8C-1F-64-64-90/36   (hex)		Private
 8C-1F-64-64-C0/36   (hex)		ACS Motion Control
 8C-1F-64-64-D0/36   (hex)		Newone Co.,Ltd.
 8C-1F-64-64-E0/36   (hex)		Nilfisk Food
@@ -41678,6 +41841,7 @@
 8C-1F-64-66-30/36   (hex)		mal-tech Technological Solutions Ltd/CRISP
 8C-1F-64-66-40/36   (hex)		Thermoeye Inc
 8C-1F-64-66-50/36   (hex)		RIVI Networks Ltd
+8C-1F-64-66-70/36   (hex)		FireHUD Inc. d.b.a SlateSafety
 8C-1F-64-66-80/36   (hex)		Johnson and Johnson Medtech
 8C-1F-64-66-B0/36   (hex)		Currux Vision LLC
 8C-1F-64-66-C0/36   (hex)		Lineage Power Pvt Ltd.,
@@ -41705,6 +41869,7 @@
 8C-1F-64-68-60/36   (hex)		Pazzk
 8C-1F-64-68-70/36   (hex)		Lamontec
 8C-1F-64-68-90/36   (hex)		Aureka Smart Living W.L.L
+8C-1F-64-68-A0/36   (hex)		PCN Co., Ltd.
 8C-1F-64-68-C0/36   (hex)		GuangZhou HOKO Electric CO.,LTD
 8C-1F-64-68-E0/36   (hex)		Oriental Electronics, Inc.
 8C-1F-64-69-00/36   (hex)		Potter Electric Signal Co. LLC
@@ -41743,6 +41908,7 @@
 8C-1F-64-6B-C0/36   (hex)		Harik Tech
 8C-1F-64-6B-D0/36   (hex)		IoT Water Analytics S.L.
 8C-1F-64-6B-F0/36   (hex)		Automata GmbH & Co. KG
+8C-1F-64-6C-00/36   (hex)		CU Medical Systems, Inc.
 8C-1F-64-6C-10/36   (hex)		Gogo BA
 8C-1F-64-6C-30/36   (hex)		Bright Solutions PTE LTD
 8C-1F-64-6C-40/36   (hex)		inmediQ GmbH
@@ -41851,6 +42017,7 @@
 8C-1F-64-75-40/36   (hex)		DevRay IT Solutions Private Limited
 8C-1F-64-75-50/36   (hex)		Flextronics International Kft
 8C-1F-64-75-60/36   (hex)		Star Systems International Limited
+8C-1F-64-75-70/36   (hex)		Shanghai Univista Industrial Software Group Co.,Ltd.
 8C-1F-64-75-90/36   (hex)		Systel Inc
 8C-1F-64-75-B0/36   (hex)		Meiji Electric Industry
 8C-1F-64-75-C0/36   (hex)		American Energy Storage Innovations
@@ -42038,6 +42205,7 @@
 8C-1F-64-84-C0/36   (hex)		AvMap srlu
 8C-1F-64-84-D0/36   (hex)		Dave Srl
 8C-1F-64-84-E0/36   (hex)		West Pharmaceutical Services, Inc.
+8C-1F-64-84-F0/36   (hex)		Rouchon Industries Inc.
 8C-1F-64-85-00/36   (hex)		Tokyo Denki Gijutsu Kogyo
 8C-1F-64-85-20/36   (hex)		Abb
 8C-1F-64-85-50/36   (hex)		e.kundenservice Netz GmbH
@@ -42048,6 +42216,7 @@
 8C-1F-64-85-A0/36   (hex)		ENBIK Technology Co., Ltd
 8C-1F-64-85-B0/36   (hex)		Atlantic Pumps Ltd
 8C-1F-64-85-C0/36   (hex)		Zing 5g Communications Canada Inc.
+8C-1F-64-85-D0/36   (hex)		Subsea Data Systems
 8C-1F-64-85-E0/36   (hex)		Apen Group S.p.A. (VAT IT08767740155)
 8C-1F-64-85-F0/36   (hex)		NEC Asia Pacific Pte Ltd
 8C-1F-64-86-00/36   (hex)		Gogo BA
@@ -42063,6 +42232,8 @@
 8C-1F-64-86-F0/36   (hex)		NewEdge Signal Solutions LLC
 8C-1F-64-87-00/36   (hex)		Chengdu Xiuwei TechnologyDevelopment Co., Ltd
 8C-1F-64-87-10/36   (hex)		ENTE Sp. z o.o.
+8C-1F-64-87-30/36   (hex)		Nav Wireless Technologies Pvt. Ltd.
+8C-1F-64-87-40/36   (hex)		Gentec inc.
 8C-1F-64-87-50/36   (hex)		EPC Power Corporation
 8C-1F-64-87-60/36   (hex)		fmad engineering
 8C-1F-64-87-80/36   (hex)		Green Access Ltd
@@ -42088,6 +42259,7 @@
 8C-1F-64-89-80/36   (hex)		Copper Connections Ltd
 8C-1F-64-89-90/36   (hex)		American Edge IP
 8C-1F-64-89-A0/36   (hex)		National Control Devices, LLC
+8C-1F-64-89-B0/36   (hex)		Sensia Solutions,S.L.
 8C-1F-64-89-E0/36   (hex)		Cinetix Srl
 8C-1F-64-89-F0/36   (hex)		Potter Electric Signal Co. LLC
 8C-1F-64-8A-00/36   (hex)		H&abyz
@@ -42200,6 +42372,7 @@
 8C-1F-64-93-90/36   (hex)		SPIT Technology, Inc
 8C-1F-64-93-A0/36   (hex)		Rejås of Sweden AB
 8C-1F-64-93-B0/36   (hex)		Computer Express LLC
+8C-1F-64-93-C0/36   (hex)		Konzept Informationssysteme GmbH
 8C-1F-64-93-F0/36   (hex)		Temcoline
 8C-1F-64-94-10/36   (hex)		Lorenz GmbH & Co. KG
 8C-1F-64-94-30/36   (hex)		Autark GmbH
@@ -42325,10 +42498,12 @@
 8C-1F-64-9E-80/36   (hex)		GHM Messtechnik GmbH
 8C-1F-64-9E-A0/36   (hex)		MSolutions
 8C-1F-64-9E-C0/36   (hex)		Specialized Communications Corp.
+8C-1F-64-9E-D0/36   (hex)		Sotech Development Pvt. Ltd.
 8C-1F-64-9E-E0/36   (hex)		Möbus Engineering GmbH
 8C-1F-64-9F-00/36   (hex)		ePlant, Inc.
 8C-1F-64-9F-10/36   (hex)		Skymira
 8C-1F-64-9F-20/36   (hex)		MB connect line GmbH Fernwartungssysteme
+8C-1F-64-9F-30/36   (hex)		Vardaan Electronics Industries Pvt. Ltd.
 8C-1F-64-9F-40/36   (hex)		Grossenbacher Systeme AG
 8C-1F-64-9F-50/36   (hex)		YUYAMA MFG Co.,Ltd
 8C-1F-64-9F-60/36   (hex)		Vision Systems Safety Tech
@@ -42383,6 +42558,7 @@
 8C-1F-64-A3-90/36   (hex)		MG s.r.l.
 8C-1F-64-A3-B0/36   (hex)		Fujian Satlink Electronics Co., Ltd
 8C-1F-64-A3-C0/36   (hex)		Talleres de Escoriaza SAU
+8C-1F-64-A3-D0/36   (hex)		GPHY inc.
 8C-1F-64-A3-E0/36   (hex)		Hiwin Mikrosystem Corp.
 8C-1F-64-A3-F0/36   (hex)		ViewSonic Corp
 8C-1F-64-A4-10/36   (hex)		Guan Show Technologe Co., Ltd.
@@ -42400,6 +42576,7 @@
 8C-1F-64-A5-00/36   (hex)		Simply Embededded Inc
 8C-1F-64-A5-10/36   (hex)		Babtel
 8C-1F-64-A5-20/36   (hex)		Tiama
+8C-1F-64-A5-30/36   (hex)		ON LX Limited
 8C-1F-64-A5-60/36   (hex)		Flextronics International Kft
 8C-1F-64-A5-70/36   (hex)		EkspertStroyProekt
 8C-1F-64-A5-A0/36   (hex)		UniPOS EOOD
@@ -42499,6 +42676,7 @@
 8C-1F-64-AD-A0/36   (hex)		Ability Intelligent Corp.
 8C-1F-64-AD-B0/36   (hex)		Hebei Weiji Electric Co.,Ltd
 8C-1F-64-AD-C0/36   (hex)		Motor Protection Electronics
+8C-1F-64-AD-D0/36   (hex)		Intermobility Co., Ltd.
 8C-1F-64-AE-00/36   (hex)		Aster Pro-Audio Inc.
 8C-1F-64-AE-10/36   (hex)		YUYAMA MFG Co.,Ltd
 8C-1F-64-AE-20/36   (hex)		Jiangsu Yi Rong Mstar Technology Ltd.
@@ -42544,6 +42722,7 @@
 8C-1F-64-B1-90/36   (hex)		DITRON S.r.l.
 8C-1F-64-B1-A0/36   (hex)		Panoramic Power
 8C-1F-64-B1-B0/36   (hex)		Nov'in
+8C-1F-64-B1-C0/36   (hex)		BG Systems, Inc.
 8C-1F-64-B1-D0/36   (hex)		Tocho Marking Systems America, Inc
 8C-1F-64-B1-E0/36   (hex)		Aidhom
 8C-1F-64-B1-F0/36   (hex)		wincker international enterprise co., ltd
@@ -42567,6 +42746,7 @@
 8C-1F-64-B3-50/36   (hex)		RADA Electronics Industries Ltd.
 8C-1F-64-B3-60/36   (hex)		Pneumax Spa
 8C-1F-64-B3-70/36   (hex)		Flextronics International Kft
+8C-1F-64-B3-80/36   (hex)		Foshan Xizhaode Technology Co., Ltd.
 8C-1F-64-B3-A0/36   (hex)		dream DNS
 8C-1F-64-B3-B0/36   (hex)		Sicon srl
 8C-1F-64-B3-C0/36   (hex)		Safepro AI Video Research Labs Pvt Ltd
@@ -42576,6 +42756,7 @@
 8C-1F-64-B4-40/36   (hex)		Samkyung MS
 8C-1F-64-B4-60/36   (hex)		Phygitall Soluções Em Internet Das Coisas
 8C-1F-64-B4-70/36   (hex)		Lineage Power Pvt Ltd.,
+8C-1F-64-B4-B0/36   (hex)		Elsist Srl
 8C-1F-64-B4-C0/36   (hex)		Picocom Technology Ltd
 8C-1F-64-B4-D0/36   (hex)		Otodo
 8C-1F-64-B4-E0/36   (hex)		Aditec GmbH
@@ -42590,6 +42771,7 @@
 8C-1F-64-B5-90/36   (hex)		Vision Systems Safety Tech
 8C-1F-64-B5-A0/36   (hex)		YUYAMA MFG Co.,Ltd
 8C-1F-64-B5-B0/36   (hex)		Tri-light Wuhan Electronics Technology Co.,Ltd
+8C-1F-64-B5-D0/36   (hex)		Safie Vietnam Co., Ltd.
 8C-1F-64-B5-F0/36   (hex)		Code Blue Corporation
 8C-1F-64-B6-10/36   (hex)		Breas Medical AB
 8C-1F-64-B6-40/36   (hex)		Televic Rail GmbH
@@ -42701,6 +42883,7 @@
 8C-1F-64-BE-10/36   (hex)		Geolux
 8C-1F-64-BE-30/36   (hex)		Reo Ag
 8C-1F-64-BE-50/36   (hex)		Blackline Systems Corp.
+8C-1F-64-BE-70/36   (hex)		Nokia
 8C-1F-64-BE-80/36   (hex)		Technologies Bacmove Inc.
 8C-1F-64-BE-A0/36   (hex)		Microchip Technologies Inc
 8C-1F-64-BE-B0/36   (hex)		aelettronica group srl
@@ -42833,6 +43016,7 @@
 8C-1F-64-C9-90/36   (hex)		Vinfast Trading and Production JSC
 8C-1F-64-C9-A0/36   (hex)		Infosoft Digital Design and Services P L
 8C-1F-64-C9-B0/36   (hex)		J.M. Voith SE & Co. KG
+8C-1F-64-C9-C0/36   (hex)		Idneo Technologies,S.A.U.
 8C-1F-64-C9-D0/36   (hex)		Creating Cloud Technology Co.,Ltd.,CT-CLOUD
 8C-1F-64-C9-E0/36   (hex)		CytoTronics
 8C-1F-64-C9-F0/36   (hex)		PeachCreek
@@ -42882,8 +43066,10 @@
 8C-1F-64-CD-A0/36   (hex)		SPX Flow Technology BV
 8C-1F-64-CD-B0/36   (hex)		European Telecommunication International Kft
 8C-1F-64-CD-D0/36   (hex)		The Signalling Company
+8C-1F-64-CD-E0/36   (hex)		Tfe
 8C-1F-64-CD-F0/36   (hex)		Canway Technology GmbH
 8C-1F-64-CE-00/36   (hex)		Potter Electric Signal Co. LLC
+8C-1F-64-CE-20/36   (hex)		Kova, Corp.
 8C-1F-64-CE-30/36   (hex)		Pixel Design & Manufacturing Sdn. Bhd.
 8C-1F-64-CE-40/36   (hex)		Sl Usa, Llc
 8C-1F-64-CE-50/36   (hex)		Private
@@ -42944,6 +43130,7 @@
 8C-1F-64-D2-A0/36   (hex)		Anteus Kft.
 8C-1F-64-D2-C0/36   (hex)		DEUTA Werke GmbH
 8C-1F-64-D2-D0/36   (hex)		Eskomar Ltd.
+8C-1F-64-D2-E0/36   (hex)		Logital S.R.L.
 8C-1F-64-D2-F0/36   (hex)		Ltec Co.,Ltd
 8C-1F-64-D3-00/36   (hex)		FMC Technologies Measurement Solutions Inc
 8C-1F-64-D3-30/36   (hex)		SPACE CREATORS ALLIANCE Inc.
@@ -42962,6 +43149,7 @@
 8C-1F-64-D4-80/36   (hex)		Private
 8C-1F-64-D4-90/36   (hex)		Future Life Technology
 8C-1F-64-D4-A0/36   (hex)		Caproc Oy
+8C-1F-64-D4-B0/36   (hex)		Rax-Tech International
 8C-1F-64-D4-D0/36   (hex)		Liburdi Dimetrics Corp.
 8C-1F-64-D4-E0/36   (hex)		Magnatek ApS
 8C-1F-64-D4-F0/36   (hex)		Henan Creatbot Technology Limited
@@ -43041,6 +43229,7 @@
 8C-1F-64-DB-90/36   (hex)		Ermes Elettronica s.r.l.
 8C-1F-64-DB-A0/36   (hex)		Electronic Equipment Company Pvt. Ltd.
 8C-1F-64-DB-B0/36   (hex)		Würth Elektronik ICS GmbH & Co. KG
+8C-1F-64-DB-C0/36   (hex)		QHR Mothership LLC
 8C-1F-64-DB-D0/36   (hex)		Giordano Controls Spa
 8C-1F-64-DB-F0/36   (hex)		Rugged Controls
 8C-1F-64-DC-00/36   (hex)		Pigs Can Fly Labs LLC
@@ -43063,6 +43252,7 @@
 8C-1F-64-DD-70/36   (hex)		KST technology
 8C-1F-64-DD-90/36   (hex)		Abbott Diagnostics Technologies AS
 8C-1F-64-DD-B0/36   (hex)		Efficient Residential Heating GmbH
+8C-1F-64-DD-C0/36   (hex)		Mect Srl
 8C-1F-64-DD-D0/36   (hex)		Irmos Technologies AG
 8C-1F-64-DD-E0/36   (hex)		Jemac Sweden AB
 8C-1F-64-DE-00/36   (hex)		BorgWarner Engineering Services AG
@@ -43080,6 +43270,7 @@
 8C-1F-64-DF-40/36   (hex)		Anglian Water Business (National) Limited
 8C-1F-64-DF-50/36   (hex)		Concept Pro Surveillance
 8C-1F-64-DF-60/36   (hex)		Micronova srl
+8C-1F-64-DF-70/36   (hex)		Private
 8C-1F-64-DF-80/36   (hex)		Wittra Networks AB
 8C-1F-64-DF-90/36   (hex)		VuWall Technology Europe GmbH
 8C-1F-64-DF-A0/36   (hex)		Atse Llc
@@ -43161,6 +43352,7 @@
 8C-1F-64-E6-80/36   (hex)		LHA Systems (Pty) Ltd
 8C-1F-64-E6-90/36   (hex)		FullohmKD
 8C-1F-64-E6-B0/36   (hex)		Terratel Technology s.r.o.
+8C-1F-64-E6-C0/36   (hex)		Fuse Energy
 8C-1F-64-E6-E0/36   (hex)		Human Dgm. Co., Ltd.
 8C-1F-64-E6-F0/36   (hex)		Vision Systems Safety Tech
 8C-1F-64-E7-00/36   (hex)		Telfi Technologies Private Limited
@@ -43227,6 +43419,7 @@
 8C-1F-64-EC-20/36   (hex)		Harbin Digital Economy Development Co.,Ltd
 8C-1F-64-EC-30/36   (hex)		Scenario Automation
 8C-1F-64-EC-50/36   (hex)		Stanley Black & Decker Engineered Fastening (Nantong) Co., Ltd.
+8C-1F-64-EC-70/36   (hex)		Linglume (Shanghai) Technology Co., Ltd
 8C-1F-64-EC-C0/36   (hex)		Baldwin Jimek AB
 8C-1F-64-EC-D0/36   (hex)		Beijing BITMC Technology co.Ltd
 8C-1F-64-EC-F0/36   (hex)		Monnit Corporation
@@ -43240,6 +43433,7 @@
 8C-1F-64-ED-80/36   (hex)		Mcs Innovation Pvt Ltd
 8C-1F-64-ED-90/36   (hex)		Netgen Hitech Solutions Llp
 8C-1F-64-ED-A0/36   (hex)		DEUTA-WERKE GmbH
+8C-1F-64-ED-B0/36   (hex)		ADL Systems
 8C-1F-64-ED-C0/36   (hex)		Infosoft Digital Design and Services P L
 8C-1F-64-ED-D0/36   (hex)		OnDis Solutions Ltd
 8C-1F-64-ED-F0/36   (hex)		Xlera Solutions, LLC
@@ -43247,6 +43441,7 @@
 8C-1F-64-EE-10/36   (hex)		PuS GmbH und Co. KG
 8C-1F-64-EE-30/36   (hex)		Sichuan Huacun Zhigu Technology Co.,Ltd
 8C-1F-64-EE-60/36   (hex)		Lynkx
+8C-1F-64-EE-70/36   (hex)		CIAB Tech, LLC
 8C-1F-64-EE-80/36   (hex)		Global Organ Group B.V.
 8C-1F-64-EE-90/36   (hex)		Intect AG
 8C-1F-64-EE-A0/36   (hex)		Amess
@@ -43257,11 +43452,13 @@
 8C-1F-64-EF-10/36   (hex)		Biotage Gb Ltd
 8C-1F-64-EF-40/36   (hex)		Mediaport Systems Ltd
 8C-1F-64-EF-50/36   (hex)		Sigma Defense Systems LLC
+8C-1F-64-EF-60/36   (hex)		Uncommon Group Inc
 8C-1F-64-EF-80/36   (hex)		Northwest Central Indiana Community Partnerships Inc dba Wabash Heartland Innovation Network (WHIN)
 8C-1F-64-EF-B0/36   (hex)		Warecube,Inc
 8C-1F-64-EF-C0/36   (hex)		LonTen Technology（BeiJing）Co.,LTD.
 8C-1F-64-EF-D0/36   (hex)		Novatera(Shenzhen)Technologies Co.,Ltd.
 8C-1F-64-EF-F0/36   (hex)		Automata GmbH & Co. KG
+8C-1F-64-F0-00/36   (hex)		GVision Italia S.r.l.
 8C-1F-64-F0-10/36   (hex)		OmniBuds Ltd
 8C-1F-64-F0-30/36   (hex)		Faust ApS
 8C-1F-64-F0-40/36   (hex)		IoTSecure, LLC
@@ -43270,6 +43467,7 @@
 8C-1F-64-F0-90/36   (hex)		Texi AS
 8C-1F-64-F0-A0/36   (hex)		Horizon.Inc
 8C-1F-64-F0-B0/36   (hex)		Nagy Márton Jozsef e.v.
+8C-1F-64-F0-C0/36   (hex)		Profcon AB
 8C-1F-64-F1-00/36   (hex)		Televic Rail GmbH
 8C-1F-64-F1-10/36   (hex)		Ottronic GmbH
 8C-1F-64-F1-20/36   (hex)		CAITRON GmbH
@@ -43337,6 +43535,7 @@
 8C-1F-64-F6-70/36   (hex)		Distron S.L.
 8C-1F-64-F6-80/36   (hex)		YUYAMA MFG Co.,Ltd
 8C-1F-64-F6-90/36   (hex)		SUS Corporation
+8C-1F-64-F6-A0/36   (hex)		NoWire Connect Sweden AB
 8C-1F-64-F6-C0/36   (hex)		Sonatronic
 8C-1F-64-F6-D0/36   (hex)		Ophir Manufacturing Solutions Pte Ltd
 8C-1F-64-F6-E0/36   (hex)		ITG Co.Ltd
@@ -43749,6 +43948,7 @@
 8C-9A-8F            (hex)		Sagemcom Broadband SAS
 8C-9B-2D            (hex)		Plantronics, Inc.
 8C-9F-3B            (hex)		Qingdao Hisense Communications Co.,Ltd.
+8C-A0-2C            (hex)		Arcadyan Corporation
 8C-A0-48            (hex)		Beijing NeTopChip Technology Co.,LTD
 8C-A2-29            (hex)		Huawei Device Co., Ltd.
 8C-A2-F5            (hex)		Huawei Device Co., Ltd.
@@ -44010,6 +44210,7 @@
 90-1A-4F            (hex)		EM Microelectronic
 90-1A-CA            (hex)		Commscope
 90-1B-0E            (hex)		Fujitsu Technology Solutions GmbH
+90-1C-23            (hex)		Huawei Device Co., Ltd.
 90-1C-9E            (hex)		Alcatel-Lucent Enterprise
 90-1D-27            (hex)		zte corporation
 90-1D-FF            (hex)		ZOWEE TECHNOLOGY(HEYUAN)Co.,Ltd
@@ -44340,11 +44541,13 @@
 90-B8-E0            (hex)		Shenzhen Yanray Technology Co.,Ltd
 90-B9-31            (hex)		Apple, Inc.
 90-B9-42            (hex)		zte corporation
+90-B9-70            (hex)		Shenzhen V-Link Technology CO., LTD.
 90-B9-7D            (hex)		Johnson Outdoors Marine Electronics d/b/a Minnkota
 90-B9-F9            (hex)		Motorola Mobility LLC, a Lenovo Company
 90-BA-09            (hex)		Huawei Technologies Co.,Ltd
 90-BD-E6            (hex)		Quectel Wireless Solutions Co.,Ltd.
 90-BF-D9            (hex)		Smart Innovation LLC
+90-C0-46            (hex)		Hon Hai Precision Industry Co., Ltd.
 90-C1-15            (hex)		Sony Corporation
 90-C1-19            (hex)		Nokia
 90-C1-C6            (hex)		Apple, Inc.
@@ -44736,6 +44939,7 @@
 94-82-B2            (hex)		GL Intelligence
 94-83-C4            (hex)		GL Technologies (Hong Kong) Limited
 94-85-7A            (hex)		Evantage Industries Corp
+94-85-80            (hex)		Amazon Technologies Inc.
 94-86-CD            (hex)		Seoul Electronics&Telecom
 94-86-D4            (hex)		Surveillance Pro Corporation
 94-87-7C            (hex)		Commscope
@@ -44820,6 +45024,7 @@
 94-B2-16            (hex)		Silicon Laboratories
 94-B2-71            (hex)		Huawei Technologies Co.,Ltd
 94-B2-CC            (hex)		Pioneer Corporation
+94-B2-EC            (hex)		NVIDIA Corporation
 94-B3-4F            (hex)		Ruckus Wireless
 94-B3-F7            (hex)		Hui Zhou Gaoshengda Technology Co.,LTD
 94-B4-0F            (hex)		Hewlett Packard Enterprise
@@ -45012,6 +45217,7 @@
 94-FB-B2            (hex)		Shenzhen Gongjin Electronics Co.,Lt
 94-FC-04            (hex)		Dongguan Amsamotion Automation Technology Co.,Ltd.
 94-FC-87            (hex)		Hirschmann Automation and Control GmbH
+94-FC-9A            (hex)		Google, Inc.
 94-FD-1D            (hex)		WhereWhen Corp
 94-FD-2E            (hex)		Shanghai Uniscope Technologies Co.,Ltd
 94-FE-22            (hex)		Huawei Technologies Co.,Ltd
@@ -45321,6 +45527,7 @@
 98-81-8A            (hex)		Huawei Device Co., Ltd.
 98-82-17            (hex)		Disruptive Ltd
 98-83-89            (hex)		Samsung Electronics Co.,Ltd
+98-84-C1            (hex)		New H3C Technologies Co., Ltd
 98-84-E3            (hex)		Texas Instruments
 98-86-5D            (hex)		Nokia Shanghai Bell Co., Ltd.
 98-86-8B            (hex)		Juniper Networks
@@ -45439,6 +45646,7 @@
 98-BE-94            (hex)		Ibm
 98-BE-DC            (hex)		Honor Device Co., Ltd.
 98-BF-F4            (hex)		MARKIN co., Ltd.
+98-C0-63            (hex)		Huawei Technologies Co.,Ltd
 98-C0-8A            (hex)		Huawei Technologies Co.,Ltd
 98-C0-EB            (hex)		Global Regency Ltd
 98-C3-77            (hex)		Espressif Inc.
@@ -45584,6 +45792,7 @@
 98-FF-6A            (hex)		OTEC(Shanghai)Technology Co.,Ltd.
 98-FF-D0            (hex)		Lenovo Mobile Communication Technology Ltd.
 9A-1B-22            (hex)		InfoCore Co.,Ltd.
+9A-27-1B            (hex)		CelAudio (Beijing) Technology Inc
 9A-29-95            (hex)		Shenzhen Rundian Innovation Technology Co., Ltd.
 9A-56-4B            (hex)		Cubix Corporation
 9A-5C-C3            (hex)		NuCOMM International Ltd.
@@ -45914,6 +46123,7 @@
 9C-AA-5D            (hex)		Guangdong Oppo Mobile Telecommunications Corp.,Ltd
 9C-AC-6D            (hex)		Universal Electronics, Inc.
 9C-AD-97            (hex)		Hon Hai Precision Ind. Co.,Ltd.
+9C-AD-E0            (hex)		Intel Corporate
 9C-AD-EF            (hex)		Obihai Technology, Inc.
 9C-AE-D3            (hex)		Seiko Epson Corporation
 9C-AF-6F            (hex)		Itel Mobile Limited
@@ -45994,6 +46204,7 @@
 9C-DF-B3            (hex)		NXP Semiconductor (Tianjin) LTD.
 9C-E0-41            (hex)		Nokia
 9C-E0-63            (hex)		Samsung Electronics Co.,Ltd
+9C-E0-87            (hex)		Espressif Systems (Singapore) Pte. Ltd
 9C-E1-0E            (hex)		NCTech Ltd
 9C-E1-76            (hex)		Cisco Systems, Inc
 9C-E1-D6            (hex)		Junger Audio-Studiotechnik GmbH
@@ -46333,6 +46544,7 @@ A0-5D-0E            (hex)		Alpsalpine Co.,Ltd.
 A0-5D-C1            (hex)		TMCT Co., LTD.
 A0-5D-E7            (hex)		DIRECTV, Inc.
 A0-5E-6B            (hex)		MELPER Co., Ltd.
+A0-60-25            (hex)		Espressif Systems (Singapore) Pte. Ltd
 A0-60-32            (hex)		Amcrest Technologies
 A0-60-90            (hex)		Samsung Electronics Co.,Ltd
 A0-62-60            (hex)		Private
@@ -46365,6 +46577,7 @@ A0-72-2C            (hex)		HUMAX Co., Ltd.
 A0-72-E4            (hex)		Nj System Co.,Ltd
 A0-73-32            (hex)		Cashmaster International Limited
 A0-73-FC            (hex)		Rancore Technologies Private Limited
+A0-75-66            (hex)		Cirrus Logic International Semiconductor Ltd
 A0-75-91            (hex)		Samsung Electronics Co.,Ltd
 A0-75-EA            (hex)		BoxLock, Inc.
 A0-76-4E            (hex)		Espressif Inc.
@@ -46374,6 +46587,7 @@ A0-77-9E            (hex)		Chipsea Technologies (Shenzhen) Corp.
 A0-78-17            (hex)		Apple, Inc.
 A0-78-2D            (hex)		Apple, Inc.
 A0-78-BA            (hex)		Pantech Co., Ltd.
+A0-7C-E4            (hex)		Huawei Technologies Co.,Ltd
 A0-7D-42            (hex)		Compal Information (Kunshan) Co., Ltd.
 A0-7D-9C            (hex)		Samsung Electronics Co.,Ltd
 A0-7E-16            (hex)		EM Microelectronic
@@ -46533,6 +46747,7 @@ A0-C5-F2-B0/28      (hex)		Oray.com co., LTD.
 A0-C5-F2-C0/28      (hex)		Glooko inc
 A0-C5-F2-D0/28      (hex)		UnaliWear, Inc.
 A0-C5-F2-E0/28      (hex)		Synapsys Solutions Ltd.
+A0-C6-8F            (hex)		Extreme Networks, Inc.
 A0-C6-A5            (hex)		Lierda Science & Technology Group Co., Ltd
 A0-C6-EC            (hex)		ShenZhen ANYK Technology Co.,LTD
 A0-C7-73            (hex)		Chipsea Technologies (Shenzhen) Corp.
@@ -46637,6 +46852,7 @@ A4-01-DE            (hex)		Sercomm Philippines Inc
 A4-02-B7            (hex)		Amazon Technologies Inc.
 A4-02-B9            (hex)		Intel Corporate
 A4-04-50            (hex)		nFore Technology Co., Ltd.
+A4-05-3E            (hex)		BSH Electrodomésticos España, S.A.
 A4-05-6E            (hex)		Tiinlab Corporation
 A4-05-9E            (hex)		STA Infinity LLP
 A4-05-D6            (hex)		Commscope
@@ -47075,6 +47291,7 @@ A4-C7-F6            (hex)		Extreme Networks, Inc.
 A4-C9-39            (hex)		Guangdong Oppo Mobile Telecommunications Corp.,Ltd
 A4-CA-A0            (hex)		Huawei Technologies Co.,Ltd
 A4-CB-8F            (hex)		Espressif Inc.
+A4-CB-F6            (hex)		Huawei Technologies Co.,Ltd
 A4-CC-32            (hex)		Inficomm Co., Ltd
 A4-CC-37            (hex)		Silicon Laboratories
 A4-CC-B3            (hex)		Xiaomi Communications Co Ltd
@@ -47133,6 +47350,7 @@ A4-DD-58            (hex)		Huawei Technologies Co.,Ltd
 A4-DE-26            (hex)		Sumitomo Electric Industries, Ltd
 A4-DE-50            (hex)		Total Walther GmbH
 A4-DE-C9            (hex)		QLove Mobile Intelligence Information Technology (W.H.) Co. Ltd.
+A4-E0-41            (hex)		Ruckus Wireless
 A4-E0-E6            (hex)		Filizola S.A. Pesagem E Automacao
 A4-E1-1A            (hex)		Juniper Networks
 A4-E2-87            (hex)		Xiaomi Communications Co Ltd
@@ -47497,6 +47715,7 @@ A8-A6-68            (hex)		zte corporation
 A8-A7-95            (hex)		Hon Hai Precision Ind. Co.,Ltd.
 A8-A9-13            (hex)		GN Hearing A/S
 A8-AA-7C            (hex)		Huawei Device Co., Ltd.
+A8-AB-18            (hex)		Tuya Smart Inc.
 A8-AB-B5            (hex)		Apple, Inc.
 A8-AD-3D            (hex)		Alcatel-Lucent Shanghai Bell Co., Ltd
 A8-B0-28            (hex)		CubePilot Pty Ltd
@@ -47832,6 +48051,7 @@ AC-62-0D            (hex)		Jabil Circuit(Wuxi) Co.,Ltd
 AC-62-FF            (hex)		Vantiva USA LLC
 AC-63-BE            (hex)		Amazon Technologies Inc.
 AC-64-17            (hex)		Siemens AG
+AC-64-60            (hex)		Nokia Solutions and Networks India Private Limited
 AC-64-62            (hex)		zte corporation
 AC-64-90            (hex)		Huawei Technologies Co.,Ltd
 AC-64-CF            (hex)		Fn-Link Technology Limited
@@ -47850,6 +48070,7 @@ AC-64-DD-B0/28      (hex)		Groupe Citypassenger Inc
 AC-64-DD-C0/28      (hex)		Beijing Hamigua Technology Co., Ltd.
 AC-64-DD-D0/28      (hex)		HMicro Inc
 AC-64-DD-E0/28      (hex)		Digibird Technology Co., Ltd.
+AC-66-B3            (hex)		Buffalo.Inc
 AC-67-06            (hex)		Ruckus Wireless
 AC-67-5D            (hex)		Intel Corporate
 AC-67-6F            (hex)		Electrocompaniet A.S.
@@ -47932,6 +48153,7 @@ AC-89-95            (hex)		AzureWave Technology Inc.
 AC-89-D2            (hex)		Ciena Corporation
 AC-8A-C7            (hex)		Huawei Technologies Co.,Ltd
 AC-8A-CD            (hex)		ROGER D.Wensker, G.Wensker sp.j.
+AC-8B-32            (hex)		Huawei Technologies Co.,Ltd
 AC-8B-6A            (hex)		China Mobile IOT Company Limited
 AC-8B-9C            (hex)		Primera Technology, Inc.
 AC-8B-A9            (hex)		Ubiquiti Inc
@@ -47962,6 +48184,7 @@ AC-9A-3F            (hex)		Texas Instruments
 AC-9A-96            (hex)		Maxlinear, Inc
 AC-9B-0A            (hex)		Sony Corporation
 AC-9B-84            (hex)		Smak Tecnologia e Automacao
+AC-9B-BC            (hex)		Dongguan Edifier Esports Technology Co.,Ltd.
 AC-9C-E4            (hex)		Alcatel-Lucent Shanghai Bell Co., Ltd
 AC-9E-17            (hex)		ASUSTek COMPUTER INC.
 AC-9F-C3            (hex)		Ring LLC
@@ -48168,6 +48391,7 @@ B0-0B-22            (hex)		Huawei Device Co., Ltd.
 B0-0B-E2            (hex)		Xiaomi Communications Co Ltd
 B0-0C-9D            (hex)		Quectel Wireless Solutions Co.,Ltd.
 B0-0C-D1            (hex)		Hewlett Packard
+B0-0D-A8            (hex)		Sagemcom Broadband SAS
 B0-10-41            (hex)		Hon Hai Precision Ind. Co.,Ltd.
 B0-10-4B            (hex)		Fiberhome Telecommunication Technologies Co.,LTD
 B0-10-A0            (hex)		Texas Instruments
@@ -48368,6 +48592,7 @@ B0-7D-62            (hex)		Dipl.-Ing. H. Horstmann GmbH
 B0-7D-64            (hex)		Intel Corporate
 B0-7E-11            (hex)		Texas Instruments
 B0-7E-70            (hex)		Zadara Storage Ltd.
+B0-7E-F4            (hex)		Hangzhou HikAuto Technology Co., Ltd.
 B0-7F-B9            (hex)		Netgear
 B0-80-8C            (hex)		Laser Light Engines
 B0-81-01            (hex)		Honor Device Co., Ltd.
@@ -48787,6 +49012,7 @@ B4-3E-3B            (hex)		Viableware, Inc
 B4-40-A4            (hex)		Apple, Inc.
 B4-40-DC            (hex)		Samsung Electronics Co.,Ltd
 B4-41-30            (hex)		Jabil Circuit (Guangzhou) Ltd.
+B4-41-6B            (hex)		GX India Pvt Ltd
 B4-41-7A            (hex)		Shenzhen Gongjin Electronics Co.,Lt
 B4-43-0D            (hex)		Broadlink Pty Ltd
 B4-43-26            (hex)		Huawei Technologies Co.,Ltd
@@ -49232,6 +49458,7 @@ B8-2C-A0            (hex)		Resideo
 B8-2D-28            (hex)		AMPAK Technology,Inc.
 B8-2F-CB            (hex)		CMS Electracom
 B8-30-A8            (hex)		Road-Track Telematics Development
+B8-31-84            (hex)		Hewlett Packard Enterprise
 B8-31-B5            (hex)		Microsoft Corporation
 B8-32-41            (hex)		Wuhan Tianyu Information Industry Co., Ltd.
 B8-32-50            (hex)		Suzhou Comay Information Technology Co., LTD
@@ -49510,6 +49737,7 @@ B8-CB-29            (hex)		Dell Inc.
 B8-CB-93            (hex)		Ic Boss.Com Tech Inc
 B8-CC-38            (hex)		Shenzhen Yinwang Intelligent Technologies Co., Ltd.
 B8-CC-5F            (hex)		Shenzhen iComm Semiconductor CO.,LTD
+B8-CD-2B            (hex)		eero inc.
 B8-CD-58            (hex)		Shenzhen SuperElectron Technology Co.,Ltd.
 B8-CD-93            (hex)		Penetek, Inc
 B8-CD-A7            (hex)		Maxeler Technologies Ltd.
@@ -49569,6 +49797,7 @@ B8-DF-6B            (hex)		SpotCam Co., Ltd.
 B8-DF-D4            (hex)		Fiberhome Telecommunication Technologies Co.,LTD
 B8-E2-8C            (hex)		Motorola Solutions Malaysia Sdn. Bhd.
 B8-E3-B1            (hex)		Huawei Technologies Co.,Ltd
+B8-E3-BF            (hex)		zte corporation
 B8-E3-EE            (hex)		Universal Electronics, Inc.
 B8-E4-4A            (hex)		Xconnect
 B8-E5-89            (hex)		Payter BV
@@ -49593,6 +49822,21 @@ B8-F1-2A            (hex)		Apple, Inc.
 B8-F2-55            (hex)		Universal Electronics, Inc.
 B8-F3-17            (hex)		iSun Smasher Communications Private Limited
 B8-F4-4F            (hex)		u-blox AG
+B8-F4-53-00/28      (hex)		ELS Instruments
+B8-F4-53-10/28      (hex)		Ganzhou Dehuida Technology Co., Ltd
+B8-F4-53-20/28      (hex)		Hamamatsu Photonics K.K.
+B8-F4-53-30/28      (hex)		Annapurna labs
+B8-F4-53-40/28      (hex)		Ontic Engineering & Manufacturing
+B8-F4-53-50/28      (hex)		Empiretech Hk Limited
+B8-F4-53-60/28      (hex)		Hanque(Chengdu) Information Technology Co.,Ltd.
+B8-F4-53-70/28      (hex)		Valthor, s.r.o.
+B8-F4-53-80/28      (hex)		ViewSonic Corp
+B8-F4-53-90/28      (hex)		PA Technology Solutions Ltd
+B8-F4-53-A0/28      (hex)		Skeleton Technologies OÜ
+B8-F4-53-B0/28      (hex)		SDMT Limited
+B8-F4-53-C0/28      (hex)		Wavin T&I
+B8-F4-53-D0/28      (hex)		Withusnet Co., Ltd
+B8-F4-53-E0/28      (hex)		Shenzhen Co-believe Technology limited
 B8-F4-A4            (hex)		Google, Inc.
 B8-F4-D0            (hex)		Herrmann Ultraschalltechnik GmbH & Co. Kg
 B8-F5-E7            (hex)		WayTools, LLC
@@ -49802,6 +50046,7 @@ BC-45-8C            (hex)		Shenzhen Topwise Communication Co.,Ltd
 BC-46-32            (hex)		Fiberhome Telecommunication Technologies Co.,LTD
 BC-46-99            (hex)		Tp-Link Technologies Co.,Ltd.
 BC-47-60            (hex)		Samsung Electronics Co.,Ltd
+BC-47-D6            (hex)		Sagemcom Broadband SAS
 BC-49-B2            (hex)		Shenzhen Along Communication Tech Co., Ltd
 BC-4A-56            (hex)		Cisco Systems, Inc
 BC-4B-79            (hex)		SensingTek
@@ -49933,6 +50178,7 @@ BC-8D-0E            (hex)		Nokia
 BC-8D-1F            (hex)		Cisco Systems, Inc
 BC-8D-2D            (hex)		Fiberhome Telecommunication Technologies Co.,LTD
 BC-8D-7E            (hex)		Silicon Laboratories
+BC-90-1C            (hex)		Huawei Technologies Co.,Ltd
 BC-90-3A            (hex)		Robert Bosch GmbH
 BC-91-B5            (hex)		Infinix mobility limited
 BC-92-6B            (hex)		Apple, Inc.
@@ -50071,6 +50317,7 @@ BC-D7-67            (hex)		BAE Systems
 BC-D7-A5            (hex)		Hewlett Packard Enterprise
 BC-D7-CE            (hex)		China Mobile (Hangzhou) Information Technology Co., Ltd.
 BC-D7-D4            (hex)		Roku, Inc
+BC-D8-10            (hex)		Amazon Technologies Inc.
 BC-D8-49            (hex)		TP-Link Systems Inc.
 BC-D9-40            (hex)		ASR Co,.Ltd.
 BC-D9-FB            (hex)		China Mobile Group Device Co.,Ltd.
@@ -50371,6 +50618,7 @@ C0-7B-BC            (hex)		Cisco Systems, Inc
 C0-7C-90            (hex)		Shenzhen YOUHUA Technology Co., Ltd
 C0-7C-D1            (hex)		Pegatron Corporation
 C0-7E-40            (hex)		Shenzhen Xdk Communication Equipment Co.,Ltd
+C0-80-09            (hex)		Vantiva USA LLC
 C0-81-35            (hex)		Ningbo Forfan technology Co., LTD
 C0-81-70            (hex)		Effigis GeoSolutions
 C0-83-0A            (hex)		2Wire Inc
@@ -50799,6 +51047,7 @@ C4-52-4F            (hex)		Apple, Inc.
 C4-53-79            (hex)		Micronview Limited Liability Company
 C4-54-44            (hex)		Quanta Computer Inc.
 C4-55-0D            (hex)		Huawei Technologies Co.,Ltd
+C4-55-10            (hex)		FRITZ! Technology GmbH
 C4-55-A6            (hex)		Cadac Holdings Ltd
 C4-55-C2            (hex)		Bach-Simpson
 C4-56-00            (hex)		Galleon Embedded Computing
@@ -51004,6 +51253,7 @@ C4-98-94-E0/28      (hex)		Hans Sasserath GmbH & Co. KG
 C4-9A-02            (hex)		LG Electronics (Mobile Communications)
 C4-9A-31            (hex)		Zyxel Communications Corporation
 C4-9A-89            (hex)		Suzhou K-Hiragawa Electronic Technology Co.,Ltd
+C4-9A-90            (hex)		Espressif Systems (Singapore) Pte. Ltd
 C4-9D-08            (hex)		Huawei Device Co., Ltd.
 C4-9D-ED            (hex)		Microsoft Corporation
 C4-9E-41            (hex)		G24 Power Limited
@@ -51087,6 +51337,7 @@ C4-BD-6A            (hex)		SKF GmbH
 C4-BD-8D            (hex)		Shenzhen Chuangwei-Rgb Electronics Co.,Ltd
 C4-BD-E5            (hex)		Intel Corporate
 C4-BE-84            (hex)		Texas Instruments
+C4-BE-AF            (hex)		Murata Manufacturing Co., Ltd.
 C4-BE-D4            (hex)		Avaya Inc
 C4-BF-60            (hex)		Tecno Mobile Limited
 C4-C0-0A            (hex)		Microsoft Corporation
@@ -51250,6 +51501,7 @@ C8-02-58            (hex)		ITW GSE ApS
 C8-02-8F            (hex)		Nova Electronics (Shanghai) Co., Ltd.
 C8-02-A6            (hex)		Beijing Newmine Technology
 C8-03-F5            (hex)		Ruckus Wireless
+C8-04-0C            (hex)		Extreme Networks, Inc.
 C8-05-9E            (hex)		Hefei Symboltek Co.,Ltd
 C8-05-A4            (hex)		Motorola(Wuhan) Mobility Technologies Communication Co.,Ltd
 C8-07-18            (hex)		TDSi
@@ -51329,6 +51581,7 @@ C8-2C-2B-E0/28      (hex)		Fränkische Rohrwerke Gebr. Kirchner GmbH & Co. KG
 C8-2E-18            (hex)		Espressif Inc.
 C8-2E-47            (hex)		Suzhou SmartChip Semiconductor Co., LTD
 C8-2E-94            (hex)		Halfa Enterprise Co., Ltd.
+C8-2F-A4            (hex)		Lyntera Singapore Pte. Ltd.
 C8-30-49            (hex)		Huawei Device Co., Ltd.
 C8-31-68            (hex)		eZEX corporation
 C8-32-32            (hex)		Hunting Innova
@@ -51368,6 +51621,7 @@ C8-47-8C            (hex)		Beken Corporation
 C8-48-05            (hex)		Nintendo Co.,Ltd
 C8-48-F5            (hex)		MEDISON Xray Co., Ltd
 C8-4A-A0            (hex)		Sony Interactive Entertainment Inc.
+C8-4A-F0            (hex)		Mellanox Technologies, Inc.
 C8-4B-D6            (hex)		Dell Inc.
 C8-4C-75            (hex)		Cisco Systems, Inc
 C8-4C-78            (hex)		zte corporation
@@ -51435,6 +51689,7 @@ C8-63-40            (hex)		Cisco Meraki
 C8-63-F1            (hex)		Sony Interactive Entertainment Inc.
 C8-63-FC            (hex)		Commscope
 C8-64-C7            (hex)		zte corporation
+C8-65-94            (hex)		IP Yusupov Nargiz Nakibovich
 C8-66-2C            (hex)		Beijing Haitai Fangyuan High Technology Co,.Ltd.
 C8-66-4B            (hex)		Aperion Technologies LLC
 C8-66-5D            (hex)		Extreme Networks, Inc.
@@ -52822,6 +53077,7 @@ D0-AA-5F-D0/28      (hex)		Level Up Holding Co., Inc.
 D0-AA-5F-E0/28      (hex)		MBX International Ltd.
 D0-AB-4A            (hex)		Telink Micro LLC
 D0-AB-D5            (hex)		Intel Corporate
+D0-AB-DD            (hex)		ProMik GmbH
 D0-AD-08            (hex)		HP Inc.
 D0-AE-05            (hex)		Xiaomi Communications Co Ltd
 D0-AE-EC            (hex)		Alpha Networks Inc.
@@ -53006,6 +53262,7 @@ D4-02-4A            (hex)		Delphian Systems LLC
 D4-04-CD            (hex)		Commscope
 D4-04-E6            (hex)		Broadcom Limited
 D4-04-FF            (hex)		Juniper Networks
+D4-05-11            (hex)		TCL King Electrical Appliances(Huizhou)Co.,Ltd
 D4-05-92            (hex)		Espressif Inc.
 D4-05-98            (hex)		Commscope
 D4-05-DE            (hex)		eero inc.
@@ -53129,6 +53386,7 @@ D4-3D-67            (hex)		Carma Industries Inc.
 D4-3D-7E            (hex)		Micro-Star Int'l Co, Ltd
 D4-3D-F3            (hex)		Zyxel Communications Corporation
 D4-3F-32            (hex)		eero inc.
+D4-3F-38            (hex)		Huawei Technologies Co.,Ltd
 D4-3F-CB            (hex)		Commscope
 D4-40-CF            (hex)		Apple, Inc.
 D4-40-D0            (hex)		OCOSMOS Co., LTD
@@ -53475,6 +53733,7 @@ D4-D8-53            (hex)		Intel Corporate
 D4-D8-92            (hex)		Huawei Technologies Co.,Ltd
 D4-D8-98            (hex)		Korea CNO Tech Co., Ltd
 D4-D9-19            (hex)		GoPro
+D4-D9-6A            (hex)		Xiaomi Communications Co Ltd
 D4-DA-21            (hex)		Beijing Xiaomi Mobile Software Co., Ltd
 D4-DA-CD            (hex)		Sky Uk Limited
 D4-DC-09            (hex)		Mist Systems, Inc.
@@ -53483,6 +53742,7 @@ D4-DC-CD            (hex)		Apple, Inc.
 D4-DD-0B            (hex)		Wavetel Technology Limited
 D4-DF-57            (hex)		Alpinion Medical Systems
 D4-E0-53            (hex)		Hewlett Packard Enterprise
+D4-E0-71            (hex)		Hewlett Packard Enterprise
 D4-E0-8E            (hex)		ValueHD Corporation
 D4-E1-3C            (hex)		Mellanox Technologies, Inc.
 D4-E2-2F            (hex)		Roku, Inc
@@ -53590,6 +53850,7 @@ D8-1C-14            (hex)		Compacta International, Ltd.
 D8-1C-79            (hex)		Apple, Inc.
 D8-1D-13            (hex)		Texas Instruments
 D8-1D-72            (hex)		Apple, Inc.
+D8-1E-A8            (hex)		Huawei Technologies Co.,Ltd
 D8-1E-DD            (hex)		Guangdong Oppo Mobile Telecommunications Corp.,Ltd
 D8-1E-DE            (hex)		B&W Group Ltd
 D8-1F-12            (hex)		Tuya Smart Inc.
@@ -53600,6 +53861,7 @@ D8-20-9F            (hex)		Cubro Acronet GesmbH
 D8-20-A2            (hex)		Huawei Technologies Co.,Ltd
 D8-21-DA            (hex)		Sernet (Suzhou) Technologies Corporation
 D8-22-F4            (hex)		Avnet Silica
+D8-23-32            (hex)		Espressif Systems (Singapore) Pte. Ltd
 D8-23-E0            (hex)		Speedtech Corp.
 D8-24-77            (hex)		Universal Electric Corporation
 D8-24-BD            (hex)		Cisco Systems, Inc
@@ -53702,6 +53964,7 @@ D8-5B-22            (hex)		Shenzhen Hohunet Technology Co., Ltd
 D8-5B-27            (hex)		WNC Corporation
 D8-5B-2A            (hex)		Samsung Electronics Co.,Ltd
 D8-5C-11            (hex)		Optiview USA
+D8-5C-FE            (hex)		Hewlett Packard Enterprise
 D8-5D-4C            (hex)		Tp-Link Technologies Co.,Ltd.
 D8-5D-84            (hex)		CAx soft GmbH
 D8-5D-E2            (hex)		Hon Hai Precision Ind. Co.,Ltd.
@@ -53712,6 +53975,7 @@ D8-5F-77            (hex)		Telink Semiconductor (Shanghai) Co., Ltd.
 D8-60-B0            (hex)		bioMérieux Italia S.p.A.
 D8-60-B3            (hex)		Guangdong Global Electronic Technology CO.，LTD
 D8-60-C5            (hex)		Guangdong Oppo Mobile Telecommunications Corp.,Ltd
+D8-60-E6            (hex)		zte corporation
 D8-61-62            (hex)		WNC Corporation
 D8-61-94            (hex)		Objetivos y Sevicios de Valor Añadido
 D8-62-CA            (hex)		Cisco Systems, Inc
@@ -53953,6 +54217,7 @@ D8-E3-74            (hex)		Xiaomi Communications Co Ltd
 D8-E3-AE            (hex)		Cirtec Medical Systems
 D8-E5-6D            (hex)		TCT mobile ltd
 D8-E5-93            (hex)		Apple, Inc.
+D8-E6-AB            (hex)		eero inc.
 D8-E7-2B            (hex)		Netscout Systems Inc
 D8-E7-2F            (hex)		Chipsea Technologies (Shenzhen) Corp.
 D8-E7-43            (hex)		Wush, Inc
@@ -53960,6 +54225,7 @@ D8-E8-44            (hex)		zte corporation
 D8-E9-52            (hex)		Keopsys
 D8-EB-46            (hex)		Google, Inc.
 D8-EB-97            (hex)		TRENDnet, Inc.
+D8-EB-A7            (hex)		Huawei Technologies Co.,Ltd
 D8-EC-5E            (hex)		Belkin International Inc.
 D8-EC-E5            (hex)		Zyxel Communications Corporation
 D8-ED-1C            (hex)		Magna Technology SL
@@ -54335,6 +54601,7 @@ DC-A9-56            (hex)		Guangdong Oppo Mobile Telecommunications Corp.,Ltd
 DC-A9-71            (hex)		Intel Corporate
 DC-A9-89            (hex)		Macandc
 DC-AA-43            (hex)		Shenzhen Terca Information Technology Co., Ltd.
+DC-AB-39            (hex)		Cisco Systems, Inc
 DC-AC-6F            (hex)		Everytale Inc
 DC-AD-9E            (hex)		GreenPriz
 DC-AE-04            (hex)		CELOXICA Ltd
@@ -54450,6 +54717,7 @@ DC-E6-50            (hex)		Extreme Networks, Inc.
 DC-E7-1C            (hex)		AUG Elektronik GmbH
 DC-E8-38            (hex)		CK Telecom (Shenzhen) Limited
 DC-E9-94            (hex)		Cloud Network Technology Singapore Pte. Ltd.
+DC-EA-D8            (hex)		Cisco Systems, Inc
 DC-EA-E7            (hex)		D-Link Corporation
 DC-EB-4D            (hex)		Motorola (Wuhan) Mobility Technologies Communication Co., Ltd.
 DC-EB-53            (hex)		Wuhan QianXiao Elecronic Technology CO.,LTD
@@ -54862,6 +55130,7 @@ E0-BA-B4            (hex)		Arrcus, Inc
 E0-BB-0C            (hex)		Synertau LLC
 E0-BB-9E            (hex)		Seiko Epson Corporation
 E0-BC-43            (hex)		C2 Microsystems, Inc.
+E0-BC-C8            (hex)		nFore Technology Co.,Ltd.
 E0-BD-A0            (hex)		Apple, Inc.
 E0-BE-03            (hex)		Lite-On Network Communication (Dongguan) Limited
 E0-BF-0B            (hex)		Silicon Laboratories
@@ -54933,6 +55202,7 @@ E0-DB-88            (hex)		Open Standard Digital-IF Interface for SATCOM Systems
 E0-DB-D1            (hex)		Vantiva USA LLC
 E0-DC-A0            (hex)		Siemens Industrial Automation Products Ltd., Chengdu
 E0-DC-FF            (hex)		Xiaomi Communications Co Ltd
+E0-DD-4B            (hex)		Microsoft Corporation
 E0-DD-C0            (hex)		vivo Mobile Communication Co., Ltd.
 E0-DE-F2            (hex)		Texas Instruments
 E0-DF-13            (hex)		Hangzhou Hikvision Digital Technology Co.,Ltd.
@@ -55037,7 +55307,9 @@ E4-1F-13            (hex)		IBM Corp
 E4-1F-7B            (hex)		Cisco Systems, Inc
 E4-1F-D5            (hex)		Intel Corporate
 E4-1F-E9            (hex)		Dunkermotoren GmbH
+E4-20-0B            (hex)		Polystack Technologies Private Limited
 E4-21-50            (hex)		Shanghai Chint low voltage electrical technology Co.,Ltd.
+E4-22-24            (hex)		Motorola Mobility LLC, a Lenovo Company
 E4-22-A5            (hex)		Plantronics, Inc.
 E4-23-3C            (hex)		Juniper Networks
 E4-23-54            (hex)		Shenzhen Fuzhi Software Technology Co.,Ltd
@@ -55332,6 +55604,7 @@ E4-C0-CC            (hex)		China Mobile Group Device Co.,Ltd.
 E4-C0-E2            (hex)		Sagemcom Broadband SAS
 E4-C0-FE            (hex)		Apple, Inc.
 E4-C1-46            (hex)		Objetivos y Servicios de Valor A
+E4-C1-D8            (hex)		Huawei Technologies Co.,Ltd
 E4-C1-F1            (hex)		SHENZHEN SPOTMAU INFORMATION TECHNOLIGY CO., Ltd
 E4-C2-18            (hex)		Silicon Laboratories
 E4-C2-D1            (hex)		Huawei Technologies Co.,Ltd
@@ -55366,8 +55639,10 @@ E4-D5-3D            (hex)		Hon Hai Precision Ind. Co.,Ltd.
 E4-D5-8B            (hex)		Hangzhou Hikvision Digital Technology Co.,Ltd.
 E4-D7-1D            (hex)		Oraya Therapeutics
 E4-DA-DF            (hex)		Taicang T&W Electronics
+E4-DB-52            (hex)		Huawei Technologies Co.,Ltd
 E4-DB-6D            (hex)		Beijing Xiaomi Electronics Co., Ltd.
 E4-DB-AE            (hex)		Extreme Networks, Inc.
+E4-DC-16            (hex)		EM Microelectronic
 E4-DC-43            (hex)		Huawei Device Co., Ltd.
 E4-DC-5F            (hex)		Cofractal, Inc.
 E4-DC-CC            (hex)		Huawei Technologies Co.,Ltd
@@ -55420,6 +55695,7 @@ E4-FB-8F            (hex)		Mobiwire Mobiles (Ningbo) Co.,Ltd
 E4-FC-82            (hex)		Juniper Networks
 E4-FD-45            (hex)		Intel Corporate
 E4-FD-8C            (hex)		Extreme Networks, Inc.
+E4-FD-9D            (hex)		Shenzhen Skyworth Display Technologies Co.,Ltd
 E4-FD-A1            (hex)		Huawei Technologies Co.,Ltd
 E4-FE-43            (hex)		Beijing Xiaomi Mobile Software Co., Ltd
 E4-FE-D4            (hex)		Microsoft Corporation
@@ -55711,6 +55987,7 @@ E8-9A-8F            (hex)		Quanta Computer Inc.
 E8-9A-FF            (hex)		Fujian LANDI Commercial Equipment Co.,Ltd
 E8-9C-25            (hex)		ASUSTek COMPUTER INC.
 E8-9D-87            (hex)		Toshiba
+E8-9D-EA            (hex)		Silicon Laboratories
 E8-9E-0C            (hex)		Max8Usa Distributors Inc.
 E8-9E-13            (hex)		Cresyn
 E8-9E-49            (hex)		Mellanox Technologies, Inc.
@@ -55884,6 +56161,7 @@ E8-EE-CC            (hex)		Fantasia Trading LLC
 E8-EF-05            (hex)		Mind Tech International Limited
 E8-EF-22            (hex)		Siemens Numerical Control Ltd., Nanjing
 E8-EF-89            (hex)		OPMEX Tech.
+E8-F0-43            (hex)		Coosea Group (Hk) Company Limited
 E8-F0-85            (hex)		Huawei Technologies Co.,Ltd
 E8-F0-94            (hex)		GD Midea Air-Conditioning Equipment Co.,Ltd.
 E8-F0-A4            (hex)		Antonios A. Chariton
@@ -56222,6 +56500,7 @@ EC-8E-B5            (hex)		Hewlett Packard
 EC-8F-72            (hex)		Barrot Technology Co.,Ltd.
 EC-90-C1            (hex)		Samsung Electronics Co.,Ltd
 EC-91-61            (hex)		Cloud Network Technology Singapore Pte. Ltd.
+EC-92-0E            (hex)		Silicon Laboratories
 EC-92-33            (hex)		Eddyfi NDT Inc
 EC-93-27            (hex)		MEMMERT GmbH + Co. KG
 EC-93-65            (hex)		Mapper.ai, Inc.
@@ -56560,6 +56839,7 @@ F0-26-F8            (hex)		Worldcns Co.,Ltd.
 F0-27-2D            (hex)		Amazon Technologies Inc.
 F0-27-45            (hex)		F-Secure Corporation
 F0-27-65            (hex)		Murata Manufacturing Co., Ltd.
+F0-27-6E            (hex)		AltoBeam Inc.
 F0-27-A0            (hex)		Apple, Inc.
 F0-29-29            (hex)		Cisco Systems, Inc
 F0-2A-23            (hex)		Creative Next Design
@@ -56836,6 +57116,7 @@ F0-B6-1E            (hex)		Intel Corporate
 F0-B6-61            (hex)		eero inc.
 F0-B6-EB            (hex)		Poslab Technology Co., Ltd.
 F0-B7-15            (hex)		Huawei Device Co., Ltd.
+F0-B8-F7            (hex)		Cisco Systems, Inc
 F0-B9-68            (hex)		Itel Mobile Limited
 F0-BC-50            (hex)		Mellanox Technologies, Inc.
 F0-BC-C8            (hex)		MaxID (Pty) Ltd
@@ -57472,6 +57753,7 @@ F4-DC-F9            (hex)		Huawei Technologies Co.,Ltd
 F4-DD-06            (hex)		Samsung Electronics Co.,Ltd
 F4-DD-9E            (hex)		GoPro
 F4-DE-0C            (hex)		ESPOD Ltd.
+F4-DE-4D            (hex)		Nanjing Qinheng Microelectronics Co., Ltd.
 F4-DE-AF            (hex)		Huawei Technologies Co.,Ltd
 F4-E1-1E            (hex)		Texas Instruments
 F4-E1-42            (hex)		Delta Elektronika BV
@@ -57681,6 +57963,7 @@ F8-34-5A            (hex)		Hitron Technologies. Inc
 F8-34-E5            (hex)		vivo Mobile Communication Co., Ltd.
 F8-35-53            (hex)		Magenta Research Ltd.
 F8-35-DD            (hex)		Gemtek Technology Co., Ltd.
+F8-35-F5            (hex)		Cloud Network Technology Singapore Pte. Ltd.
 F8-36-9B            (hex)		Texas Instruments
 F8-38-69            (hex)		LG Electronics
 F8-38-80            (hex)		Apple, Inc.
@@ -58209,6 +58492,7 @@ FC-24-22            (hex)		Hangzhou Ezviz Software Co.,Ltd.
 FC-25-3F            (hex)		Apple, Inc.
 FC-26-40            (hex)		Huawei Device Co., Ltd.
 FC-26-8C            (hex)		Signify B.V.
+FC-27-31            (hex)		EM Microelectronic
 FC-27-A2            (hex)		Trans Electric Co., Ltd.
 FC-29-E3            (hex)		Infinix mobility limited
 FC-29-F3            (hex)		McPay Co.,LTD.
@@ -58630,6 +58914,7 @@ FC-F2-9F            (hex)		China Mobile Iot Limited company
 FC-F5-28            (hex)		Zyxel Communications Corporation
 FC-F5-C4            (hex)		Espressif Inc.
 FC-F6-47            (hex)		Fiberhome Telecommunication Technologies Co.,LTD
+FC-F6-84            (hex)		MatX
 FC-F7-38            (hex)		Huawei Technologies Co.,Ltd
 FC-F7-63            (hex)		KunGao Micro (JiangSu) Co., LTd
 FC-F7-7B            (hex)		Huawei Device Co., Ltd.
