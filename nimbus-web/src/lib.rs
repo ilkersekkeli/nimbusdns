@@ -29,6 +29,13 @@ pub fn serve_file(filename: &str) -> Response {
             Response::builder()
                 .status(StatusCode::OK)
                 .header("Content-Type", mime)
+                // Assets are embedded in the binary and change with every
+                // release; revalidate so an upgrade never pairs a new
+                // index.html with a stale cached app.js.
+                .header("Cache-Control", "no-cache")
+                .header("X-Content-Type-Options", "nosniff")
+                .header("X-Frame-Options", "DENY")
+                .header("Referrer-Policy", "no-referrer")
                 .body(axum::body::Body::from(content.data))
                 .unwrap()
         }
@@ -70,5 +77,14 @@ mod tests {
         assert_eq!(serve_file("/").status(), StatusCode::OK);
         assert_eq!(serve_file("index.html").status(), StatusCode::OK);
         assert_eq!(serve_file("definitely-missing.txt").status(), StatusCode::NOT_FOUND);
+    }
+
+    #[test]
+    fn test_panel_assets_are_embedded() {
+        for f in ["app.js", "app.css", "favicon.svg"] {
+            let r = serve_file(f);
+            assert_eq!(r.status(), StatusCode::OK, "{f} must be embedded");
+            assert_eq!(r.headers()["Cache-Control"], "no-cache");
+        }
     }
 }
