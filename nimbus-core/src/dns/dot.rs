@@ -5,7 +5,8 @@
 //   - One tokio task per upstream manages the TLS connection lifecycle
 //   - Queries are sent concurrently on the same connection
 //   - Responses matched to pending queries by DNS transaction ID
-//   - Connects on demand; closes idle (NAT-prone) and stalled connections
+//   - Connects on demand; closes idle (NAT-prone) connections and ones
+//     that stop answering (confirmed with a `. NS` probe)
 //   - In-flight queries at disconnect fail with ConnectionClosed and are
 //     resent once on the next connection before failing over
 
@@ -36,9 +37,15 @@ const CHANNEL_BOUND: usize = 128;
 /// is written to it. The next query opens a fresh connection instead.
 const IDLE_CLOSE: Duration = Duration::from_secs(20);
 /// A connection on which a query has been outstanding this long without any
-/// response arriving since is treated as dead (blackholed: writes succeed,
+/// response arriving since is suspected dead (blackholed: writes succeed,
 /// nothing comes back, and TCP would take ~15 minutes to give up).
-const STALL_TIMEOUT: Duration = Duration::from_millis(2500);
+const STALL_TIMEOUT: Duration = Duration::from_millis(2000);
+/// A suspected connection is probed with a `. NS` query; no response of any
+/// kind within this long means it is dead. Upstreams silently drop some
+/// individual queries (Google Public DNS drops names with certain binary
+/// labels), so one unanswered query alone must not tear down a healthy
+/// connection.
+const PROBE_TIMEOUT: Duration = Duration::from_millis(1500);
 /// How often the connection task checks for idle / stalled connections and
 /// sweeps abandoned pending entries.
 const MAINTENANCE_TICK: Duration = Duration::from_millis(500);
@@ -358,6 +365,8 @@ async fn tls_connection_task(
         let mut tick = tokio::time::interval(MAINTENANCE_TICK);
         tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
         let mut last_write = Instant::now();
+        // When the liveness probe was written, while one is unanswered.
+        let mut probe_sent: Option<Instant> = None;
         let mut next = Some(first);
 
         let reason = loop {
@@ -365,20 +374,48 @@ async fn tls_connection_task(
                 Some(q) => q,
                 None => tokio::select! {
                     _ = tick.tick() => {
-                        let mut map = pending.lock();
-                        // Stalled: the oldest outstanding query has waited
+                        let read_at = *last_read.lock();
+                        // A probe is answered by any response arriving after
+                        // it was sent; none within PROBE_TIMEOUT means dead.
+                        // Judged on its own, so it still counts after the
+                        // stuck query's caller has given up and been swept.
+                        if let Some(sent) = probe_sent {
+                            if read_at >= sent {
+                                probe_sent = None;
+                            } else if sent.elapsed() >= PROBE_TIMEOUT {
+                                break STALLED;
+                            }
+                        }
+                        // Suspect: the oldest outstanding query has waited
                         // STALL_TIMEOUT and nothing at all has been read
                         // since it was sent. Checked before the sweep, which
                         // would otherwise drop entries whose callers left.
-                        if let Some(oldest) = map.values().map(|e| e.sent_at).min()
-                            && oldest.elapsed() >= STALL_TIMEOUT
-                            && *last_read.lock() < oldest
-                        {
-                            break "stalled (no response)";
-                        }
-                        sweep_stale_pending(&mut map);
-                        if map.is_empty() && last_write.elapsed() >= IDLE_CLOSE {
-                            break "idle";
+                        let probe_wire = {
+                            let mut map = pending.lock();
+                            let suspect = map.values().map(|e| e.sent_at).min()
+                                .is_some_and(|oldest| oldest.elapsed() >= STALL_TIMEOUT && read_at < oldest);
+                            let wire = (suspect && probe_sent.is_none()).then(|| {
+                                let id = unique_conn_id(&map, &NEXT_ID);
+                                // Nobody awaits the probe's answer: the receiver
+                                // is dropped, so the sweep below reclaims the
+                                // entry; the reader still records the read.
+                                let (reply_tx, _) = tokio::sync::oneshot::channel();
+                                map.insert(id, PendingEntry { reply_tx, original_dns_id: id, sent_at: Instant::now() });
+                                probe_query(id)
+                            });
+                            sweep_stale_pending(&mut map);
+                            if wire.is_none() && probe_sent.is_none() && map.is_empty() && last_write.elapsed() >= IDLE_CLOSE {
+                                break "idle";
+                            }
+                            wire
+                        };
+                        if let Some(wire) = probe_wire {
+                            debug!("DoT query to {} unanswered for {:?}, probing the connection", address, STALL_TIMEOUT);
+                            if let Err(e) = writer.write_all(&wire).await {
+                                debug!("DoT probe write failed for {}: {}", address, e);
+                                break "write failed";
+                            }
+                            probe_sent = Some(Instant::now());
                         }
                         continue;
                     }
@@ -432,12 +469,26 @@ async fn tls_connection_task(
         };
 
         debug!("DoT connection to {} closed: {}", address, reason);
-        if reason == "stalled (no response)" {
-            warn!("DoT connection to {} stopped responding, reconnecting", address);
+        if reason == STALLED {
+            warn!("DoT connection to {} stopped responding (probe unanswered), reconnecting", address);
         }
         reader_handle.abort();
         fail_all_pending(&pending);
     }
+}
+
+/// Reason a connection is torn down after an unanswered liveness probe.
+const STALLED: &str = "stalled (probe unanswered)";
+
+/// Wire-format liveness probe: `. IN NS` with RD set, length-prefixed for
+/// TCP. Every recursive resolver answers it, from cache, at once.
+fn probe_query(id: u16) -> Vec<u8> {
+    let mut msg = Vec::with_capacity(19);
+    msg.extend_from_slice(&17u16.to_be_bytes()); // length of the DNS message
+    msg.extend_from_slice(&id.to_be_bytes());
+    msg.extend_from_slice(&[0x01, 0x00, 0, 1, 0, 0, 0, 0, 0, 0]); // RD; QDCOUNT=1
+    msg.extend_from_slice(&[0x00, 0x00, 0x02, 0x00, 0x01]); // root, NS, IN
+    msg
 }
 
 /// Load the system native CA store into `root_store`, tolerating individual
@@ -570,6 +621,20 @@ mod tests {
         let id = unique_conn_id(&pending, &counter);
         assert_eq!(id, 1);
         assert_eq!(counter.load(std::sync::atomic::Ordering::Relaxed), 2);
+    }
+
+    // ── probe_query: a valid length-prefixed `. IN NS` query ─────────────
+    #[test]
+    fn test_probe_query_is_valid_root_ns_query() {
+        let wire = probe_query(0xBEEF);
+        let len = u16::from_be_bytes([wire[0], wire[1]]) as usize;
+        assert_eq!(len, wire.len() - 2);
+        let msg = hickory_proto::op::Message::from_vec(&wire[2..]).unwrap();
+        assert_eq!(msg.metadata.id, 0xBEEF);
+        assert!(msg.metadata.recursion_desired);
+        let q = msg.queries.first().unwrap();
+        assert!(q.name().is_root());
+        assert_eq!(q.query_type(), hickory_proto::rr::RecordType::NS);
     }
 
     // ── load_native_roots: must never panic on a failing native store ─────

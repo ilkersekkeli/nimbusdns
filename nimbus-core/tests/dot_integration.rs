@@ -35,6 +35,9 @@ enum Mode {
     /// Answer the first query, then keep reading but never answer again
     /// (a blackholed connection: writes succeed, nothing comes back)
     RespondOnceThenSilent,
+    /// Answer everything except names whose first label is "drop", which
+    /// are silently ignored (Google Public DNS does this for some names)
+    DropNamed,
 }
 
 fn make_self_signed_cert() -> (Vec<u8>, Vec<u8>) {
@@ -91,6 +94,17 @@ async fn handle_connection(tls: tokio_rustls::server::TlsStream<tokio::net::TcpS
             }
             while read_dns_msg_srv(&mut reader).await.is_ok() {}
         }
+        Mode::DropNamed => {
+            while let Ok(data) = read_dns_msg_srv(&mut reader).await {
+                let drop = hickory_proto::op::Message::from_vec(&data).ok()
+                    .and_then(|m| m.queries.first().map(|q| q.name().to_ascii().starts_with("drop.")))
+                    .unwrap_or(false);
+                if !drop {
+                    let response = build_response(&data);
+                    let _ = write_dns_msg_srv(&mut writer, &response).await;
+                }
+            }
+        }
         Mode::Normal => {
             while let Ok(data) = read_dns_msg_srv(&mut reader).await {
                 let response = build_response(&data);
@@ -101,6 +115,12 @@ async fn handle_connection(tls: tokio_rustls::server::TlsStream<tokio::net::TcpS
 }
 
 async fn run_fake_dot_server(mode: Mode) -> (u16, Vec<u8>) {
+    let (port, ca, _accepts) = run_fake_dot_server_counted(mode).await;
+    (port, ca)
+}
+
+/// Like `run_fake_dot_server`, also counting accepted TLS connections.
+async fn run_fake_dot_server_counted(mode: Mode) -> (u16, Vec<u8>, Arc<std::sync::atomic::AtomicUsize>) {
     let (cert_der, key_der) = make_self_signed_cert();
     let ca_for_client = cert_der.clone();
 
@@ -118,10 +138,13 @@ async fn run_fake_dot_server(mode: Mode) -> (u16, Vec<u8>) {
     let port = listener.local_addr().unwrap().port();
 
     let mode = Arc::new(mode);
+    let accepts = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let accepts_srv = accepts.clone();
 
     tokio::spawn(async move {
         loop {
             let (tcp, _) = listener.accept().await.expect("accept");
+            accepts_srv.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
             let tls = tokio_rustls::TlsAcceptor::from(Arc::new(server_config.clone()))
                 .accept(tcp)
                 .await
@@ -133,7 +156,7 @@ async fn run_fake_dot_server(mode: Mode) -> (u16, Vec<u8>) {
         }
     });
 
-    (port, ca_for_client)
+    (port, ca_for_client, accepts)
 }
 
 /// Server-side reader: uses `tokio_rustls::server::TlsStream`
@@ -428,4 +451,30 @@ async fn test_stalled_connection_is_replaced() {
         .expect("stalled connection must be replaced and the query answered");
     assert_eq!(dns_id(&r2), 2);
     assert!(start.elapsed() < Duration::from_secs(5), "took {:?}", start.elapsed());
+}
+
+/// An upstream that silently drops one query while staying healthy must not
+/// lose its connection: the liveness probe is answered, so only the dropped
+/// query times out and later queries use the same connection.
+#[tokio::test]
+async fn test_dropped_query_does_not_tear_down_healthy_connection() {
+    let (port, ca, accepts) = run_fake_dot_server_counted(Mode::DropNamed).await;
+    let manager = DotManager::with_tls_config(make_client_config(&ca));
+    let upstream = local_upstream(port);
+
+    let dropped = manager
+        .send_query(&upstream, &make_query(1, "drop.example.com"), Duration::from_secs(5))
+        .await;
+    assert!(matches!(dropped, Err(DotError::Timeout)), "dropped query should time out, got {:?}", dropped);
+
+    let ok = manager
+        .send_query(&upstream, &make_query(2, "fine.example.com"), Duration::from_secs(5))
+        .await
+        .expect("healthy connection must keep answering");
+    assert_eq!(dns_id(&ok), 2);
+    assert_eq!(
+        accepts.load(std::sync::atomic::Ordering::SeqCst),
+        1,
+        "the connection must not have been replaced"
+    );
 }
