@@ -1,17 +1,18 @@
 // =============================================================================
 // DNS-over-TLS (DoT) - RFC 7858 Implementation
 // =============================================================================
-// Persistent TLS connection per upstream with ID-multiplexed pipelining.
+// TLS connection per upstream with ID-multiplexed pipelining.
 //   - One tokio task per upstream manages the TLS connection lifecycle
 //   - Queries are sent concurrently on the same connection
 //   - Responses matched to pending queries by DNS transaction ID
-//   - Auto-reconnect on connection failure; in-flight queries at disconnect
-//     fail fast with ConnectionClosed (caller / upstream-failover retries)
+//   - Connects on demand; closes idle (NAT-prone) and stalled connections
+//   - In-flight queries at disconnect fail with ConnectionClosed and are
+//     resent once on the next connection before failing over
 
 use std::collections::HashMap;
 use std::net::SocketAddr;
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use parking_lot::Mutex;
 use rustls::pki_types::ServerName;
@@ -19,13 +20,33 @@ use rustls::ClientConfig;
 use tokio::net::TcpStream;
 use tokio::sync::mpsc;
 use tokio_rustls::TlsConnector;
-use tracing::{debug, error, info, warn};
+use tracing::{debug, info, warn};
 
 use crate::config::DnsUpstream;
 
 const TLS_HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(10);
+/// TCP connect timeout. Without it a blackholed SYN blocks the connection
+/// task for the kernel's full SYN retry period (~2 minutes on Linux).
+const TCP_CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
 const MAX_DNS_SIZE: usize = 4096;
 const CHANNEL_BOUND: usize = 128;
+/// Close a connection that has carried no traffic for this long. NATs
+/// (CGNAT in particular) silently drop idle TCP mappings, so a connection
+/// kept open across a quiet period is often dead by the time the next query
+/// is written to it. The next query opens a fresh connection instead.
+const IDLE_CLOSE: Duration = Duration::from_secs(20);
+/// A connection on which a query has been outstanding this long without any
+/// response arriving since is treated as dead (blackholed: writes succeed,
+/// nothing comes back, and TCP would take ~15 minutes to give up).
+const STALL_TIMEOUT: Duration = Duration::from_millis(2500);
+/// How often the connection task checks for idle / stalled connections and
+/// sweeps abandoned pending entries.
+const MAINTENANCE_TICK: Duration = Duration::from_millis(500);
+/// Connect-failure backoff bounds.
+const BACKOFF_MIN: Duration = Duration::from_millis(500);
+const BACKOFF_MAX: Duration = Duration::from_secs(10);
+/// Times a query is resent after the connection it was written to closed.
+const MAX_CLOSED_RETRIES: usize = 1;
 
 /// A query in the DoT pipeline
 struct DotQuery {
@@ -48,6 +69,8 @@ pub enum DotError {
     Timeout,
     #[error("Queue full")]
     QueueFull,
+    #[error("Upstream unavailable (reconnecting)")]
+    Unavailable,
 }
 
 /// Manages all DoT upstream connections
@@ -133,29 +156,56 @@ impl DotManager {
                     }
                 };
 
-                // Send query to the connection task (bounded channel).
-                // Timeout the send so a full queue can't exceed the caller's
-                // overall timeout (C3). If the send fails (channel closed
-                // because the task died), drop the stale sender from the map
-                // so the next attempt spawns a fresh connection instead of
-                // returning QueueFull forever (B12).
-                match tokio::time::timeout(timeout, sender.send(dot_query)).await {
-                    Ok(Ok(_)) => {}
-                    Ok(Err(_)) => {
-                        self.upstreams.lock().remove(&addr);
-                        return Err(DotError::QueueFull);
+                let deadline = tokio::time::Instant::now() + timeout;
+                let wire = dot_query.data.clone();
+                let mut pending = Some((dot_query, reply_rx));
+
+                // A query written to a connection that then turns out to be
+                // dead (NAT mapping dropped, server closed it) fails with
+                // ConnectionClosed. DNS queries are idempotent, so resend it
+                // once on the fresh connection the task opens, instead of
+                // surfacing a SERVFAIL for what is just a stale socket.
+                for attempt in 0..=MAX_CLOSED_RETRIES {
+                    let (dot_query, reply_rx) = match pending.take() {
+                        Some(p) => p,
+                        None => {
+                            let (reply_tx, reply_rx) = tokio::sync::oneshot::channel();
+                            (DotQuery { data: wire.clone(), reply_tx }, reply_rx)
+                        }
+                    };
+
+                    // Send query to the connection task (bounded channel).
+                    // Timeout the send so a full queue can't exceed the caller's
+                    // overall timeout (C3). If the send fails (channel closed
+                    // because the task died), drop the stale sender from the map
+                    // so the next attempt spawns a fresh connection instead of
+                    // returning QueueFull forever (B12).
+                    match tokio::time::timeout_at(deadline, sender.send(dot_query)).await {
+                        Ok(Ok(_)) => {}
+                        Ok(Err(_)) => {
+                            self.upstreams.lock().remove(&addr);
+                            return Err(DotError::QueueFull);
+                        }
+                        Err(_) => {
+                            // Queue stayed full for the whole timeout
+                            return Err(DotError::Timeout);
+                        }
                     }
-                    Err(_) => {
-                        // Queue stayed full for the whole timeout
-                        return Err(DotError::Timeout);
+
+                    // Wait for response with timeout
+                    let result = tokio::time::timeout_at(deadline, reply_rx)
+                        .await
+                        .map_err(|_| DotError::Timeout)?
+                        .map_err(|_| DotError::ConnectionClosed)
+                        .and_then(|r| r);
+                    match result {
+                        Err(DotError::ConnectionClosed) if attempt < MAX_CLOSED_RETRIES => {
+                            debug!("DoT connection to {} closed under query, retrying", addr);
+                        }
+                        other => return other,
                     }
                 }
-
-                // Wait for response with timeout
-                tokio::time::timeout(timeout, reply_rx)
-                    .await
-                    .map_err(|_| DotError::Timeout)?
-                    .map_err(|_| DotError::ConnectionClosed)?
+                Err(DotError::ConnectionClosed)
             }
             DnsUpstream::Plain { .. } => {
                 Err(DotError::TlsHandshake("Not a TLS upstream".into()))
@@ -191,157 +241,202 @@ fn unique_conn_id(
 struct PendingEntry {
     reply_tx: tokio::sync::oneshot::Sender<Result<Vec<u8>, DotError>>,
     original_dns_id: u16,
+    /// When the query was written to the connection (stall detection).
+    sent_at: Instant,
 }
 
 type PendingMap = Arc<Mutex<HashMap<u16, PendingEntry>>>;
 
-/// maps by per-connection unique ID.
+/// Fail every pending query on a connection that is going away. Callers see
+/// ConnectionClosed and resend once on the next connection.
+fn fail_all_pending(pending: &PendingMap) {
+    for (_id, entry) in pending.lock().drain() {
+        let _ = entry.reply_tx.send(Err(DotError::ConnectionClosed));
+    }
+}
+
+/// Owns one upstream: opens a TLS connection when there is a query to send,
+/// pipelines queries on it (matched to responses by a per-connection ID),
+/// and closes it when it goes idle, stalls, or the peer closes it.
 async fn tls_connection_task(
     tls_config: Arc<ClientConfig>,
     server_name: ServerName<'static>,
     address: SocketAddr,
     mut query_rx: mpsc::Receiver<DotQuery>,
 ) {
+    use tokio::io::AsyncWriteExt;
+
     info!("DoT task started for {}", address);
+    let mut backoff = BACKOFF_MIN;
+    // A query received while a connection was being torn down, not yet sent.
+    let mut carry: Option<DotQuery> = None;
 
     loop {
-        // Each connection gets its own pending map.
-        // This prevents a stale (zombie) reader from draining the new connection's in-flight queries.
-        let pending: PendingMap = Arc::new(Mutex::new(HashMap::new()));
-        // Establish TLS connection
+        // Connect lazily: only when a query is waiting. A connection kept
+        // open through a quiet period is the one most likely to be dead.
+        let first = match carry.take() {
+            Some(q) => q,
+            None => match query_rx.recv().await {
+                Some(q) => q,
+                None => {
+                    info!("DoT task channel closed for {}", address);
+                    return;
+                }
+            },
+        };
+        if first.reply_tx.is_closed() {
+            continue; // caller already gave up
+        }
+
         let tls = match connect_tls(&tls_config, &server_name, &address).await {
-            Ok(t) => t,
+            Ok(t) => {
+                backoff = BACKOFF_MIN;
+                t
+            }
             Err(e) => {
-                error!("DoT connect failed for {}: {}, retrying in 5s", address, e);
-                tokio::time::sleep(Duration::from_secs(5)).await;
+                warn!("DoT connect failed for {}: {}, retrying in {:?}", address, e, backoff);
+                let _ = first.reply_tx.send(Err(e));
+                // While backing off, fail queued queries at once so callers
+                // move on to the next upstream instead of waiting out their
+                // whole timeout on an upstream we know is unreachable.
+                let until = tokio::time::Instant::now() + backoff;
+                loop {
+                    match tokio::time::timeout_at(until, query_rx.recv()).await {
+                        Ok(Some(q)) => {
+                            let _ = q.reply_tx.send(Err(DotError::Unavailable));
+                        }
+                        Ok(None) => {
+                            info!("DoT task channel closed for {}", address);
+                            return;
+                        }
+                        Err(_) => break,
+                    }
+                }
+                backoff = (backoff * 2).min(BACKOFF_MAX);
                 continue;
             }
         };
 
-        // Split TLS stream into reader + writer halves
-        // Reader runs in its own task and is NEVER cancelled by select!
-        // This prevents TLS stream desync (the main cause of "All upstreams failed")
+        // Each connection gets its own pending map, so a stale reader can
+        // never drain the next connection's in-flight queries.
+        let pending: PendingMap = Arc::new(Mutex::new(HashMap::new()));
+        let last_read = Arc::new(Mutex::new(Instant::now()));
+
+        // The reader owns the read half in its own task and is never
+        // cancelled mid-message, which would desync the TLS stream.
         let (mut reader, mut writer) = tokio::io::split(tls);
         let pending_rd = pending.clone();
-        let addr_rd = address;
-
-        // Spawn reader task - it owns the read half and never gets cancelled
+        let last_read_rd = last_read.clone();
         let mut reader_handle = tokio::spawn(async move {
             loop {
                 match read_dns_response(&mut reader).await {
                     Ok(mut response) => {
-                        if response.len() >= 2 {
-                            let resp_id = u16::from_be_bytes([response[0], response[1]]);
-                            let mut map = pending_rd.lock();
-                            if let Some(entry) = map.remove(&resp_id) {
-                                // Restore original DNS ID before sending to caller
-                                if response.len() >= 2 && entry.original_dns_id != resp_id {
-                                    response[0] = (entry.original_dns_id >> 8) as u8;
-                                    response[1] = entry.original_dns_id as u8;
-                                }
-                                let _ = entry.reply_tx.send(Ok(response));
-                                debug!("DoT matched response id={} from {}", resp_id, addr_rd);
-                            } else {
-                                debug!("DoT unmatched response id={} from {}, discarding", resp_id, addr_rd);
-                            }
+                        *last_read_rd.lock() = Instant::now();
+                        if response.len() < 2 {
+                            continue;
+                        }
+                        let resp_id = u16::from_be_bytes([response[0], response[1]]);
+                        let entry = pending_rd.lock().remove(&resp_id);
+                        if let Some(entry) = entry {
+                            // Restore original DNS ID before sending to caller
+                            response[0] = (entry.original_dns_id >> 8) as u8;
+                            response[1] = entry.original_dns_id as u8;
+                            let _ = entry.reply_tx.send(Ok(response));
+                            debug!("DoT matched response id={} from {}", resp_id, address);
+                        } else {
+                            debug!("DoT unmatched response id={} from {}, discarding", resp_id, address);
                         }
                     }
                     Err(e) => {
-                        debug!("DoT reader {}: {} (reconnecting)", addr_rd, e);
-                        // Fail all pending queries
-                        let mut map = pending_rd.lock();
-                        for (_id, entry) in map.drain() {
-                            let _ = entry.reply_tx.send(Err(DotError::ConnectionClosed));
-                        }
+                        debug!("DoT reader {}: {}", address, e);
                         break;
                     }
                 }
             }
         });
 
-        // Writer task: receives queries from channel, sends them, waits for reader
-        use tokio::io::AsyncWriteExt;
+        let mut tick = tokio::time::interval(MAINTENANCE_TICK);
+        tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+        let mut last_write = Instant::now();
+        let mut next = Some(first);
 
-        // Re-establish: drain the channel into writer until reader fails
-        let mut sweep_timer = tokio::time::interval(Duration::from_secs(5));
-        loop {
-            tokio::select! {
-                _ = sweep_timer.tick() => {
-                    // Periodically sweep stale entries whose caller timed out
-                    // (reply_tx.is_closed() when the oneshot receiver was dropped).
-                    // Runs on a timer so entries can't leak under low traffic.
-                    sweep_stale_pending(&mut pending.lock());
-                }
-                query = query_rx.recv() => {
-                    let query = match query {
+        let reason = loop {
+            let query = match next.take() {
+                Some(q) => q,
+                None => tokio::select! {
+                    _ = tick.tick() => {
+                        let mut map = pending.lock();
+                        // Stalled: the oldest outstanding query has waited
+                        // STALL_TIMEOUT and nothing at all has been read
+                        // since it was sent. Checked before the sweep, which
+                        // would otherwise drop entries whose callers left.
+                        if let Some(oldest) = map.values().map(|e| e.sent_at).min()
+                            && oldest.elapsed() >= STALL_TIMEOUT
+                            && *last_read.lock() < oldest
+                        {
+                            break "stalled (no response)";
+                        }
+                        sweep_stale_pending(&mut map);
+                        if map.is_empty() && last_write.elapsed() >= IDLE_CLOSE {
+                            break "idle";
+                        }
+                        continue;
+                    }
+                    q = query_rx.recv() => match q {
                         Some(q) => q,
                         None => {
                             info!("DoT task channel closed for {}", address);
                             reader_handle.abort();
+                            fail_all_pending(&pending);
                             return;
                         }
-                    };
+                    },
+                    _ = &mut reader_handle => break "closed by peer",
+                },
+            };
 
-                    // Wire format: [2-byte length][DNS message] where DNS ID is at bytes 2-3
-                    let mut data = query.data.to_vec();
-                    let reply_tx = query.reply_tx;
-                    let conn_id = if data.len() >= 4 {
-                        let id = u16::from_be_bytes([data[2], data[3]]);
-                        // Allocate a per-connection ID that skips any value
-                        // still pending on this connection, so a wrapped
-                        // counter can never clobber a live entry's ID.
-                        let mut map = pending.lock();
-                        let conn_id = unique_conn_id(&map, &NEXT_ID);
-                        // Overwrite DNS ID with our unique connection ID (bytes 2-3)
-                        data[2] = (conn_id >> 8) as u8;
-                        data[3] = conn_id as u8;
-                        // Register the pending entry BEFORE writing so a very fast
-                        // upstream response (received between write and insert)
-                        // still finds its entry and is not discarded as unmatched.
-                        map.insert(conn_id, PendingEntry {
-                            reply_tx,
-                            original_dns_id: id,
-                        });
-                        drop(map);
-                        conn_id
-                    } else {
-                        // Invalid query, fail it
-                        let _ = reply_tx.send(Err(DotError::ConnectionClosed));
-                        continue;
-                    };
-                    match writer.write_all(&data).await {
-                        Ok(_) => {
-                            debug!("DoT sent query id={} to {}", conn_id, address);
-                        }
-                        Err(e) => {
-                            error!("DoT write failed for {}: {}", address, e);
-                            // Remove the pending entry we registered before writing
-                            // so a stale entry can't leak, then fail the caller.
-                            let mut map = pending.lock();
-                            if let Some(entry) = map.remove(&conn_id) {
-                                let _ = entry.reply_tx.send(Err(DotError::Io(e)));
-                            }
-                            drop(map);
-                            // Abort the reader so it doesn't hang around with its own pending reference
-                            reader_handle.abort();
-                            break;
-                        }
-                    }
-                }
-                _ = &mut reader_handle => {
-                    // Reader exited, break out to reconnect
-                    break;
-                }
+            // Wire format: [2-byte length][DNS message]; DNS ID at bytes 2-3
+            let mut data = query.data.to_vec();
+            if data.len() < 4 {
+                let _ = query.reply_tx.send(Err(DotError::ConnectionClosed));
+                continue;
             }
-        }
+            if query.reply_tx.is_closed() {
+                continue; // caller gave up while the query was queued
+            }
+            let original_dns_id = u16::from_be_bytes([data[2], data[3]]);
+            let conn_id = {
+                let mut map = pending.lock();
+                // Skip IDs still in flight so a wrapped counter can never
+                // clobber a live entry.
+                let conn_id = unique_conn_id(&map, &NEXT_ID);
+                data[2] = (conn_id >> 8) as u8;
+                data[3] = conn_id as u8;
+                // Register BEFORE writing so a very fast response still
+                // finds its entry.
+                map.insert(conn_id, PendingEntry {
+                    reply_tx: query.reply_tx,
+                    original_dns_id,
+                    sent_at: Instant::now(),
+                });
+                conn_id
+            };
+            if let Err(e) = writer.write_all(&data).await {
+                // The entry stays pending and is failed with ConnectionClosed
+                // below, so the caller resends it on a fresh connection.
+                debug!("DoT write failed for {}: {}", address, e);
+                break "write failed";
+            }
+            last_write = Instant::now();
+            debug!("DoT sent query id={} to {}", conn_id, address);
+        };
 
-        // Reader exited; drain remaining pending queries
-        {
-            let mut map = pending.lock();
-            for (_id, entry) in map.drain() {
-                let _ = entry.reply_tx.send(Err(DotError::ConnectionClosed));
-            }
+        debug!("DoT connection to {} closed: {}", address, reason);
+        if reason == "stalled (no response)" {
+            warn!("DoT connection to {} stopped responding, reconnecting", address);
         }
+        reader_handle.abort();
+        fail_all_pending(&pending);
     }
 }
 
@@ -373,7 +468,12 @@ async fn connect_tls(
     server_name: &ServerName<'static>,
     address: &SocketAddr,
 ) -> Result<tokio_rustls::TlsStream<TcpStream>, DotError> {
-    let tcp = TcpStream::connect(address).await?;
+    let tcp = tokio::time::timeout(TCP_CONNECT_TIMEOUT, TcpStream::connect(address))
+        .await
+        .map_err(|_| DotError::Timeout)??;
+    // Queries are small and pipelined: don't let Nagle hold one back
+    // waiting for the ACK of the previous one.
+    let _ = tcp.set_nodelay(true);
     let connector = TlsConnector::from(Arc::new(tls_config.clone()));
     let tls = tokio::time::timeout(
         TLS_HANDSHAKE_TIMEOUT,
@@ -420,7 +520,7 @@ mod tests {
 
     fn pending_entry() -> PendingEntry {
         let (reply_tx, _rx) = tokio::sync::oneshot::channel();
-        PendingEntry { reply_tx, original_dns_id: 7 }
+        PendingEntry { reply_tx, original_dns_id: 7, sent_at: Instant::now() }
     }
 
     #[test]
@@ -428,7 +528,7 @@ mod tests {
         let mut map = HashMap::new();
         // Entry 1: caller alive (receiver held)
         let (tx1, _rx1) = tokio::sync::oneshot::channel();
-        map.insert(1, PendingEntry { reply_tx: tx1, original_dns_id: 1 });
+        map.insert(1, PendingEntry { reply_tx: tx1, original_dns_id: 1, sent_at: Instant::now() });
         // Entry 2: caller timed out (receiver dropped → sender closed)
         map.insert(2, pending_entry());
         // Entry 3: also closed

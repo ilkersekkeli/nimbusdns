@@ -20,7 +20,12 @@ use crate::dns::cache::{CacheKey, CachedResponse, DnsCache};
 use crate::dns::dot::DotManager;
 use crate::dns::forwarder::DnsForwarder;
 
+/// Overall budget for answering one query from upstream (all upstreams).
 const DEFAULT_TIMEOUT: Duration = Duration::from_secs(5);
+/// Most any one upstream may take before the next is tried. Must be well
+/// below DEFAULT_TIMEOUT: when it was equal, an upstream that timed out used
+/// the whole budget and failover to the next upstream never happened.
+const UPSTREAM_ATTEMPT_TIMEOUT: Duration = Duration::from_secs(3);
 
 /// Query result
 #[derive(Debug)]
@@ -149,7 +154,7 @@ impl QueryRouter {
         // upstream's UDP→TCP fallback) is bounded by one overall deadline so
         // timeouts can't compound to tens of seconds when upstreams fail.
         let response = self
-            .forward_attempt(&query, upstreams, DEFAULT_TIMEOUT, DEFAULT_TIMEOUT)
+            .forward_attempt(&query, upstreams, UPSTREAM_ATTEMPT_TIMEOUT, DEFAULT_TIMEOUT)
             .await;
 
         let mut response = match response {
@@ -204,8 +209,9 @@ impl QueryRouter {
     /// The whole attempt is bounded by an `overall` deadline so per-attempt
     /// UDP→TCP fallback and multiple upstreams cannot compound the worst-case
     /// latency when upstreams are slow or failing. Each upstream gets at most
-    /// `per_attempt` (capped by the remaining overall budget), so a fast
-    /// failing upstream still leaves time for the next one.
+    /// `per_attempt` (capped by the remaining overall budget), so a slow or
+    /// failing upstream still leaves time for the next one; the last upstream
+    /// gets whatever budget remains.
     async fn forward_attempt(
         &self,
         query: &Message,
@@ -216,12 +222,13 @@ impl QueryRouter {
         let start = Instant::now();
         let deadline = Instant::now() + overall;
         let attempt = async {
-            for upstream in &upstreams {
+            let last = upstreams.len().saturating_sub(1);
+            for (i, upstream) in upstreams.iter().enumerate() {
                 if Instant::now() >= deadline {
                     return None;
                 }
                 let remaining = deadline.saturating_duration_since(Instant::now());
-                let budget = per_attempt.min(remaining);
+                let budget = if i == last { remaining } else { per_attempt.min(remaining) };
                 match self.forwarder.forward(query, upstream, budget).await {
                     Ok(response) => {
                         debug!("Upstream {} answered in {:?}",
@@ -858,6 +865,57 @@ mod tests {
             "overall deadline must bound the attempt, took {:?}",
             start.elapsed()
         );
+    }
+
+    // ── A timing-out first upstream must leave budget for the second ─────
+    #[tokio::test]
+    async fn test_forward_attempt_fails_over_after_slow_upstream() {
+        // Upstream 1: accepts datagrams, never replies (TCP refused).
+        let blackhole = std::net::UdpSocket::bind("127.0.0.1:0").unwrap();
+        let dead = blackhole.local_addr().unwrap();
+        // Upstream 2: answers every query with an empty NOERROR response.
+        let good = tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap();
+        let good_addr = good.local_addr().unwrap();
+        tokio::spawn(async move {
+            let mut buf = [0u8; 4096];
+            while let Ok((n, src)) = good.recv_from(&mut buf).await {
+                let q = Message::from_vec(&buf[..n]).unwrap();
+                let mut r = Message::response(q.metadata.id, OpCode::Query);
+                for qq in &q.queries {
+                    r.add_query(qq.clone());
+                }
+                let _ = good.send_to(&r.to_vec().unwrap(), src).await;
+            }
+        });
+
+        let cfg = crate::config::Config {
+            database: crate::config::DatabaseConfig {
+                gravity_db: ":memory:".into(),
+                nimbus_db: ":memory:".into(),
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        let upstreams = vec![
+            crate::config::DnsUpstream::Plain { address: dead.ip(), port: dead.port() },
+            crate::config::DnsUpstream::Plain { address: good_addr.ip(), port: good_addr.port() },
+        ];
+        let db = crate::database::Database::open(&cfg.database).unwrap();
+        let state = std::sync::Arc::new(crate::AppState::new(cfg, db));
+        let blocking = std::sync::Arc::new(
+            crate::blocking::BlockingEngine::load(&state.database.gravity, &state.config.read()).unwrap(),
+        );
+        let router = QueryRouter::new(
+            state,
+            std::sync::Arc::new(DnsCache::new(100)),
+            std::sync::Arc::new(DotManager::new()),
+            blocking,
+        );
+
+        let result = router
+            .forward_attempt(&query_a("failover.test."), upstreams, Duration::from_millis(200), Duration::from_secs(2))
+            .await;
+        assert!(result.is_some(), "second upstream must answer within the overall budget");
     }
 
     // ── RateLimiter: per-client QPS window ────────────────────────────────

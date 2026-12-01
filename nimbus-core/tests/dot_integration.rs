@@ -7,6 +7,8 @@
 //   - In-flight disconnect → ConnectionClosed
 //   - Timeout isolation (no cross-delivery, regression #2)
 //   - ID multiplexing (concurrent queries, out-of-order responses)
+//   - Stale connection (peer closes under a query) → transparent resend
+//   - Stalled connection (no responses) → reconnect and answer
 // =============================================================================
 
 use std::sync::Arc;
@@ -27,6 +29,12 @@ enum Mode {
     RespondThenDrop,
     /// For timeout isolation: delay first response, respond quickly to second
     DelayFirst { delay: Duration },
+    /// Answer the first query, then close the connection when the second
+    /// arrives without answering it (a NAT-dropped / server-forgotten conn)
+    RespondOnceThenCloseOnNext,
+    /// Answer the first query, then keep reading but never answer again
+    /// (a blackholed connection: writes succeed, nothing comes back)
+    RespondOnceThenSilent,
 }
 
 fn make_self_signed_cert() -> (Vec<u8>, Vec<u8>) {
@@ -68,6 +76,20 @@ async fn handle_connection(tls: tokio_rustls::server::TlsStream<tokio::net::TcpS
                 let response = build_response(&data);
                 let _ = write_dns_msg_srv(&mut writer, &response).await;
             }
+        }
+        Mode::RespondOnceThenCloseOnNext => {
+            if let Ok(data) = read_dns_msg_srv(&mut reader).await {
+                let response = build_response(&data);
+                let _ = write_dns_msg_srv(&mut writer, &response).await;
+            }
+            let _ = read_dns_msg_srv(&mut reader).await;
+        }
+        Mode::RespondOnceThenSilent => {
+            if let Ok(data) = read_dns_msg_srv(&mut reader).await {
+                let response = build_response(&data);
+                let _ = write_dns_msg_srv(&mut writer, &response).await;
+            }
+            while read_dns_msg_srv(&mut reader).await.is_ok() {}
         }
         Mode::Normal => {
             while let Ok(data) = read_dns_msg_srv(&mut reader).await {
@@ -354,4 +376,56 @@ async fn test_id_multiplexing() {
         200,
         "second response should have ID 200"
     );
+}
+
+fn local_upstream(port: u16) -> DnsUpstream {
+    DnsUpstream::Tls {
+        address: "127.0.0.1".parse().unwrap(),
+        port,
+        hostname: "localhost".into(),
+    }
+}
+
+/// A connection the peer closes under an in-flight query must not surface
+/// as an error: the query is resent once on a fresh connection.
+#[tokio::test]
+async fn test_stale_connection_resends_transparently() {
+    let (port, ca) = run_fake_dot_server(Mode::RespondOnceThenCloseOnNext).await;
+    let manager = DotManager::with_tls_config(make_client_config(&ca));
+    let upstream = local_upstream(port);
+
+    let r1 = manager
+        .send_query(&upstream, &make_query(1, "first.example.com"), Duration::from_secs(5))
+        .await;
+    assert!(r1.is_ok(), "first query should succeed, got {:?}", r1);
+
+    // Written to the old connection, which the server then closes; the
+    // caller must still get its answer (from the new connection).
+    let r2 = manager
+        .send_query(&upstream, &make_query(2, "second.example.com"), Duration::from_secs(5))
+        .await
+        .expect("query on a stale connection must be resent and answered");
+    assert_eq!(dns_id(&r2), 2);
+}
+
+/// A connection that stops answering is detected and replaced; a query
+/// with enough budget is answered on the new connection.
+#[tokio::test]
+async fn test_stalled_connection_is_replaced() {
+    let (port, ca) = run_fake_dot_server(Mode::RespondOnceThenSilent).await;
+    let manager = DotManager::with_tls_config(make_client_config(&ca));
+    let upstream = local_upstream(port);
+
+    let r1 = manager
+        .send_query(&upstream, &make_query(1, "first.example.com"), Duration::from_secs(5))
+        .await;
+    assert!(r1.is_ok(), "first query should succeed, got {:?}", r1);
+
+    let start = std::time::Instant::now();
+    let r2 = manager
+        .send_query(&upstream, &make_query(2, "second.example.com"), Duration::from_secs(8))
+        .await
+        .expect("stalled connection must be replaced and the query answered");
+    assert_eq!(dns_id(&r2), 2);
+    assert!(start.elapsed() < Duration::from_secs(5), "took {:?}", start.elapsed());
 }
