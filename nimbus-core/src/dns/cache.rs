@@ -9,6 +9,9 @@ use std::time::{Duration, Instant};
 use dashmap::DashMap;
 use tracing::{debug, trace};
 
+/// Minimum spacing between full expired-entry scans of a full cache.
+const PURGE_INTERVAL: Duration = Duration::from_secs(1);
+
 /// A cached DNS response
 #[derive(Debug)]
 pub struct CachedResponse {
@@ -72,6 +75,8 @@ pub struct CacheKey {
 pub struct DnsCache {
     entries: DashMap<CacheKey, CachedResponse>,
     max_entries: usize,
+    /// When a full cache last scanned for expired entries (None: never).
+    last_purge: parking_lot::Mutex<Option<Instant>>,
     total_hits: AtomicU64,
     total_misses: AtomicU64,
 }
@@ -82,6 +87,7 @@ impl DnsCache {
         Self {
             entries: DashMap::new(),
             max_entries,
+            last_purge: parking_lot::Mutex::new(None),
             total_hits: AtomicU64::new(0),
             total_misses: AtomicU64::new(0),
         }
@@ -112,7 +118,7 @@ impl DnsCache {
         // A full cache is usually full of expired entries (they are otherwise
         // only dropped when the same key is looked up again), so reclaim those
         // first before evicting anything still live.
-        if self.entries.len() >= self.max_entries {
+        if self.entries.len() >= self.max_entries && self.purge_due() {
             self.purge_expired();
         }
 
@@ -125,6 +131,22 @@ impl DnsCache {
         }
 
         self.entries.insert(key, response);
+    }
+
+    /// Whether a full cache may scan for expired entries now. The scan is
+    /// O(n) and locks every shard; a cache full of live entries would
+    /// otherwise rescan on every miss without freeing anything, so it runs
+    /// at most once per PURGE_INTERVAL (sampled eviction covers the rest).
+    fn purge_due(&self) -> bool {
+        let Some(mut last) = self.last_purge.try_lock() else {
+            return false; // another insert is purging right now
+        };
+        let now = Instant::now();
+        if last.is_some_and(|t| now.duration_since(t) < PURGE_INTERVAL) {
+            return false;
+        }
+        *last = Some(now);
+        true
     }
 
     /// Evict one entry by sampling up to 8 candidates and dropping the oldest.
@@ -456,5 +478,15 @@ mod tests {
         for live in ["live1.com", "live2.com", "new.com"] {
             assert!(cache.get(&make_key(live)).is_some(), "{live} must survive");
         }
+    }
+
+    // ── A full cache of live entries must not rescan on every insert ─────
+    #[test]
+    fn test_purge_scan_is_rate_limited() {
+        let cache = DnsCache::new(2);
+        assert!(cache.purge_due(), "first scan is allowed");
+        assert!(!cache.purge_due(), "an immediate second scan is skipped");
+        *cache.last_purge.lock() = Some(Instant::now() - PURGE_INTERVAL);
+        assert!(cache.purge_due(), "allowed again after the interval");
     }
 }
