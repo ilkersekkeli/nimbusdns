@@ -4,16 +4,24 @@ DNS-over-TLS server with web panel, DHCP, ad blocking, and admin auth.
 
 ## Features
 
-- **DNS-over-TLS (DoT)** - Encrypted upstream DNS to Google, Cloudflare, Quad9, OpenDNS, Mullvad
-- **Ad Blocking** - StevenBlack hosts blocklist with auto-refresh
-- **Web Panel** - Dark theme, responsive, setup wizard, session auth
-- **DHCP Server** - Built-in DHCP with IP pool management
-- **Query Log** - Searchable query history with overTime stats
-- **Performance** - Rust, LRU cache, batch DB writes, EDNS0, graceful shutdown
+- **DNS-over-TLS (DoT)** - Encrypted upstream DNS to Cloudflare, Google, Quad9, Mullvad, OpenDNS, AdGuard or any DoT server, with automatic failover
+- **Ad Blocking** - StevenBlack hosts blocklist with auto-refresh, plus your own allow and deny rules
+- **Web Panel** - Light and dark themes, live 24-hour activity chart, searchable query log, works on phones; no external requests
+- **DHCP Server** - Built-in DHCP with lease table and device vendor lookup
+- **Query Log** - Search by domain, client or status; block or allow a domain straight from the log
+- **Performance** - Rust, in-memory cache, batch DB writes, EDNS0, graceful shutdown
 
 ## Screenshots
 
-![Dashboard](ss1.jpg)  ![Settings & DHCP](ss2.jpg)
+![Overview](docs/screenshots/overview.jpg)
+
+| Query log | DHCP |
+|---|---|
+| ![Query log](docs/screenshots/query-log.jpg) | ![DHCP](docs/screenshots/dhcp.jpg) |
+| **Upstream DNS** | **Settings** |
+| ![Upstream DNS](docs/screenshots/upstreams.jpg) | ![Settings](docs/screenshots/settings-dark.jpg) |
+
+<sub>Screenshots show demo data.</sub>
 
 ## Quick Start
 
