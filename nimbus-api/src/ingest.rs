@@ -151,6 +151,13 @@ pub fn validate_event(e: &IngestEvent, source: Option<&str>, now: i64) -> Result
     })
 }
 
+/// True when the query came from the DNS server machine itself (`::1`,
+/// `127.x`), e.g. an agent on the domain controller. Such queries say nothing
+/// about real clients, so ingest drops them.
+pub fn is_own_query(client: &str) -> bool {
+    client.parse::<IpAddr>().is_ok_and(|ip| ip.is_loopback())
+}
+
 /// Parse a client address. Accepts a bare IP, and tolerates an `ip:port` or
 /// `[v6]:port` form. IPv4-mapped IPv6 is reported as IPv4.
 fn parse_client(raw: &str) -> Option<String> {
@@ -232,6 +239,15 @@ mod tests {
         assert_eq!(parse_client("[fe80::1]:53").as_deref(), Some("fe80::1"));
         assert_eq!(parse_client("2001:db8::5").as_deref(), Some("2001:db8::5"));
         assert!(parse_client("not-an-ip").is_none());
+    }
+
+    #[test]
+    fn own_queries_are_detected() {
+        assert!(is_own_query("::1"));
+        assert!(is_own_query("127.0.0.1"));
+        assert!(is_own_query(&parse_client("::ffff:127.0.0.1").unwrap()));
+        assert!(!is_own_query("192.0.2.54"));
+        assert!(!is_own_query("fe80::1"));
     }
 
     #[test]

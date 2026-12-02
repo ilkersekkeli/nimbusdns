@@ -259,7 +259,10 @@ fn serve_rest(
                     // Imported client queries follow the same retention period
                     if retention > 0 {
                         let db = cleanup_state.app_state.database.nimbus_db.clone();
-                        if let Err(e) = tokio::task::spawn_blocking(move || db.delete_old_client_queries(retention as i64))
+                        if let Err(e) = tokio::task::spawn_blocking(move || {
+                            db.delete_loopback_client_queries()?;
+                            db.delete_old_client_queries(retention as i64)
+                        })
                             .await
                             .map_err(|e| e.to_string())
                             .and_then(|r| r.map_err(|e| e.to_string()))
@@ -954,8 +957,11 @@ async fn post_ingest_client_queries(
     let received = batch.events.len();
     let mut rows = Vec::with_capacity(received);
     let mut rejected = 0usize;
+    let mut skipped = 0usize;
     for event in &batch.events {
         match ingest::validate_event(event, source.as_deref(), now) {
+            // The DNS server's own lookups (e.g. an FSSO agent on the DC)
+            Ok(row) if ingest::is_own_query(&row.client) => skipped += 1,
             Ok(row) => rows.push(row),
             Err(reason) => {
                 rejected += 1;
@@ -981,6 +987,7 @@ async fn post_ingest_client_queries(
         "inserted": inserted,
         "duplicates": valid - inserted,
         "rejected": rejected,
+        "skipped": skipped,
     })))
 }
 
@@ -1949,6 +1956,20 @@ mod client_query_api_tests {
         assert_eq!(status, StatusCode::OK);
         assert_eq!(body["data"]["inserted"], 1);
         assert_eq!(body["data"]["rejected"], 1);
+    }
+
+    #[tokio::test]
+    async fn dns_server_own_queries_are_skipped() {
+        let (app, _) = router(None, Some(KEY));
+        let (status, body) = send(&app, ingest_req(Some(KEY), batch(vec![
+            event("own|1", "::1", "116.1.18.10.in-addr.arpa."),
+            event("own|2", "127.0.0.1", "x.com."),
+            event("real|1", "192.0.2.54", "good.com."),
+        ]))).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(body["data"]["inserted"], 1);
+        assert_eq!(body["data"]["skipped"], 2);
+        assert_eq!(body["data"]["rejected"], 0);
     }
 
     #[tokio::test]

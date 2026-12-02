@@ -220,6 +220,21 @@ impl QueryDb {
             Ok(count as i64)
         })
     }
+
+    /// Delete queries the DNS server made to itself (loopback client), stored
+    /// before ingest started dropping them. Returns rows deleted.
+    pub fn delete_loopback_client_queries(&self) -> Result<i64, DatabaseError> {
+        self.conn.with_conn(|conn| {
+            let count = conn.execute(
+                "DELETE FROM client_queries WHERE client = '::1' OR client LIKE '127.%'",
+                [],
+            )?;
+            if count > 0 {
+                info!("Deleted {} loopback client queries", count);
+            }
+            Ok(count as i64)
+        })
+    }
 }
 
 #[cfg(test)]
@@ -361,6 +376,19 @@ mod tests {
         db.insert_client_queries(&[row("new", now, "10.0.0.1", "a.com"), row("old", now - 100_000, "10.0.0.1", "b.com")])
             .unwrap();
         assert_eq!(db.delete_old_client_queries(3600).unwrap(), 1);
+        assert_eq!(all(&db).1, 1);
+    }
+
+    #[test]
+    fn loopback_rows_are_deleted() {
+        let db = test_db();
+        db.insert_client_queries(&[
+            row("a", 1, "::1", "1.1.18.10.in-addr.arpa"),
+            row("b", 1, "127.0.0.1", "x.com"),
+            row("c", 1, "10.0.0.1", "a.com"),
+        ])
+        .unwrap();
+        assert_eq!(db.delete_loopback_client_queries().unwrap(), 2);
         assert_eq!(all(&db).1, 1);
     }
 
