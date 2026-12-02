@@ -87,6 +87,24 @@ Describe 'ConvertFrom-DnsEventXml' {
         $e.Reason | Should Be 'missing QNAME'
     }
 
+    It 'reads the answer status fields (RCODE, Zone, PacketData)' {
+        $e = ConvertFrom-DnsEventXml -Xml $xml257
+        $e.RCode | Should Be 0
+        $e.Zone | Should Be '..Cache'
+        $e.Packet | Should Be '0x1234818000010001000000000377777705'
+    }
+
+    It 'sends the packet only for A/AAAA and tolerates missing status fields' {
+        $ptr = $xml257 -replace '<Data Name="QTYPE">1</Data>', '<Data Name="QTYPE">12</Data>'
+        (ConvertFrom-DnsEventXml -Xml $ptr).Packet | Should Be $null
+        $bare = $xml257 -replace '<Data Name="(RCODE|Zone|PacketData)">[^<]*</Data>', ''
+        $e = ConvertFrom-DnsEventXml -Xml $bare
+        $e.Usable | Should Be $true
+        $e.RCode | Should Be $null
+        $e.Zone | Should Be $null
+        $e.Packet | Should Be $null
+    }
+
     It 'accepts IPv6 and ip:port destinations' {
         (ConvertFrom-DnsEventXml -Xml (New-Event257 -RecordId 5 -Client 'fe80::1' -QName 'a.com.')).Client | Should Be 'fe80::1'
         (ConvertFrom-DnsEventXml -Xml (New-Event257 -RecordId 6 -Client '192.0.2.61:5353' -QName 'a.com.')).Client | Should Be '192.0.2.61'

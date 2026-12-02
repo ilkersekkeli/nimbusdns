@@ -11,9 +11,13 @@
 //   { "source": "DC01",
 //     "events": [ { "id": "DC01|Microsoft-Windows-DNSServer/Analytical|1234|639...",
 //                   "time": "2026-12-01T18:10:05.1234567Z",
-//                   "client": "192.0.2.54", "qname": "www.mynet.com.", "qtype": 1 } ] }
+//                   "client": "192.0.2.54", "qname": "www.mynet.com.", "qtype": 1,
+//                   "rcode": 0, "zone": "..Cache", "packet": "0004818000..." } ] }
+// `rcode`, `zone` and `packet` (the DNS response in hex) are optional; they
+// give the row its status (answered / blocked / nxdomain / error / local).
 // Response:
-//   { "data": { "received": n, "inserted": n, "duplicates": n, "rejected": n } }
+//   { "data": { "received": n, "inserted": n, "duplicates": n, "rejected": n,
+//               "skipped": n } }
 //
 // Re-sending a batch is safe: `id` is stored with a UNIQUE constraint and
 // duplicates are skipped. Malformed events are counted as `rejected` and
@@ -25,7 +29,7 @@ use axum::http::{HeaderMap, StatusCode};
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 
-use nimbus_core::database::client_queries::NewClientQuery;
+use nimbus_core::database::client_queries::{answer_status, NewClientQuery};
 
 /// Environment variable holding the ingest key.
 pub const INGEST_KEY_ENV: &str = "NIMBUS_INGEST_KEY";
@@ -37,6 +41,8 @@ pub const MAX_EVENTS_PER_BATCH: usize = 5000;
 const MAX_EVENT_ID_LEN: usize = 200;
 const MAX_SOURCE_LEN: usize = 64;
 const MAX_DOMAIN_LEN: usize = 253;
+/// Longer packets are ignored for status (status falls back to rcode/zone).
+const MAX_PACKET_HEX_LEN: usize = 8192;
 /// Events stamped further in the future than this are rejected (clock skew).
 const MAX_FUTURE_SKEW_SECS: i64 = 86_400;
 
@@ -55,6 +61,12 @@ pub struct IngestEvent {
     pub client: String,
     pub qname: String,
     pub qtype: u16,
+    #[serde(default)]
+    pub rcode: Option<u16>,
+    #[serde(default)]
+    pub zone: Option<String>,
+    #[serde(default)]
+    pub packet: Option<String>,
 }
 
 /// Read the ingest key from the environment. Returns None (endpoint disabled)
@@ -148,6 +160,12 @@ pub fn validate_event(e: &IngestEvent, source: Option<&str>, now: i64) -> Result
         domain,
         query_type: i32::from(e.qtype),
         source: source.map(str::to_string),
+        status: answer_status(
+            e.rcode,
+            e.zone.as_deref(),
+            e.packet.as_deref().filter(|p| p.len() <= MAX_PACKET_HEX_LEN),
+        )
+        .map(str::to_string),
     })
 }
 
@@ -184,6 +202,9 @@ mod tests {
             client: client.into(),
             qname: qname.into(),
             qtype: 1,
+            rcode: None,
+            zone: None,
+            packet: None,
         }
     }
 
@@ -230,6 +251,20 @@ mod tests {
         assert_eq!(q.source.as_deref(), Some("DC01"));
         // Time comes from the event, not from the server clock
         assert_eq!(q.timestamp, 1_796_148_605);
+    }
+
+    #[test]
+    fn status_comes_from_the_answer() {
+        let mut e = ev("k", "192.0.2.54", "doubleclick.net.");
+        assert_eq!(validate_event(&e, None, NOW).unwrap().status, None, "old collector: unknown");
+        e.rcode = Some(0);
+        e.zone = Some("..Cache".into());
+        e.packet = Some("0004818000010001000000000B646F75626C65636C69636B036E65740000010001C00C0001000100000002000400000000".into());
+        assert_eq!(validate_event(&e, None, NOW).unwrap().status.as_deref(), Some("blocked"));
+        e.packet = Some("0".repeat(MAX_PACKET_HEX_LEN + 2));
+        assert_eq!(validate_event(&e, None, NOW).unwrap().status.as_deref(), Some("answered"));
+        e.rcode = Some(3);
+        assert_eq!(validate_event(&e, None, NOW).unwrap().status.as_deref(), Some("nxdomain"));
     }
 
     #[test]

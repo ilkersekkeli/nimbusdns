@@ -882,6 +882,7 @@ pub struct ClientQueriesParams {
     pub client: Option<String>,
     pub domain: Option<String>,
     pub qtype: Option<i32>,
+    pub status: Option<String>,
     pub from: Option<i64>,
     pub until: Option<i64>,
     pub limit: Option<i64>,
@@ -898,6 +899,7 @@ async fn get_client_queries(
         client: params.client,
         domain: params.domain,
         query_type: params.qtype,
+        status: params.status,
         from: params.from,
         until: params.until,
         limit: params.limit.unwrap_or(100).clamp(1, 1000),
@@ -1875,6 +1877,32 @@ mod client_query_api_tests {
         ips.sort();
         assert_eq!(ips, ["192.0.2.54", "192.0.2.61"]);
         assert_eq!(body["data"]["entries"][0]["domain"], "www.mynet.com");
+    }
+
+    #[tokio::test]
+    async fn blocked_answer_is_shown_per_client() {
+        let (app, _) = router(None, Some(KEY));
+        let mut blocked = event("s|1", "192.0.2.54", "doubleclick.net.");
+        blocked["rcode"] = 0.into();
+        blocked["zone"] = "..Cache".into();
+        blocked["packet"] = "0004818000010001000000000B646F75626C65636C69636B036E65740000010001C00C0001000100000002000400000000".into();
+        let mut nx = event("s|2", "192.0.2.61", "nope.example.");
+        nx["rcode"] = 3.into();
+        send(&app, ingest_req(Some(KEY), batch(vec![blocked, nx, event("s|3", "192.0.2.70", "a.com.")]))).await;
+
+        let req = HttpRequest::get("/api/client-queries?status=blocked").body(Body::empty()).unwrap();
+        let (status, body) = send(&app, req).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        assert_eq!(body["data"]["total"], 1);
+        assert_eq!(body["data"]["entries"][0]["client"], "192.0.2.54");
+        assert_eq!(body["data"]["entries"][0]["status"], "blocked");
+
+        let req = HttpRequest::get("/api/client-queries").body(Body::empty()).unwrap();
+        let (_, body) = send(&app, req).await;
+        let by_client = |ip: &str| body["data"]["entries"].as_array().unwrap().iter()
+            .find(|e| e["client"] == ip).unwrap()["status"].clone();
+        assert_eq!(by_client("192.0.2.61"), "nxdomain");
+        assert!(by_client("192.0.2.70").is_null(), "no rcode sent: status unknown");
     }
 
     #[tokio::test]

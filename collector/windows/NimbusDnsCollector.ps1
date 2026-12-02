@@ -207,6 +207,9 @@ function ConvertFrom-DnsEventXml {
         Client    = ''
         QName     = ''
         QType     = 0
+        RCode     = $null
+        Zone      = $null
+        Packet    = $null
     }
 
     if ($eventId -ne 257) { $result.Reason = "event id $eventId"; return $result }
@@ -233,6 +236,20 @@ function ConvertFrom-DnsEventXml {
     $result.Client = $ip.ToString()
     $result.QName = $data['QNAME'].Trim()
     $result.QType = $qtype
+    # The DC's own answer, for the row's status (answered / blocked /
+    # nxdomain / error). The packet is only needed to spot a blocked A/AAAA
+    # answer (0.0.0.0 / ::), so other types do not carry it.
+    $rcode = 0
+    if ($data.ContainsKey('RCODE') -and [int]::TryParse("$($data['RCODE'])".Trim(), [ref]$rcode) -and $rcode -ge 0 -and $rcode -le 65535) {
+        $result.RCode = $rcode
+    }
+    if ($data.ContainsKey('Zone') -and -not [string]::IsNullOrWhiteSpace($data['Zone']) -and $data['Zone'].Length -le 255) {
+        $result.Zone = $data['Zone'].Trim()
+    }
+    if (($qtype -eq 1 -or $qtype -eq 28) -and $data.ContainsKey('PacketData')) {
+        $packet = "$($data['PacketData'])".Trim()
+        if ($packet -and $packet.Length -le 8192) { $result.Packet = $packet }
+    }
     return $result
 }
 
@@ -392,7 +409,7 @@ function Send-ClientQueryBatch {
     $payload = [ordered]@{
         source = [string]$Config.SourceName
         events = @($Events | ForEach-Object {
-            [ordered]@{ id = $_.Id; time = $_.Time; client = $_.Client; qname = $_.QName; qtype = $_.QType }
+            [ordered]@{ id = $_.Id; time = $_.Time; client = $_.Client; qname = $_.QName; qtype = $_.QType; rcode = $_.RCode; zone = $_.Zone; packet = $_.Packet }
         })
     }
     $json = ConvertTo-Json -InputObject $payload -Depth 4 -Compress

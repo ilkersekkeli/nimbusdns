@@ -20,7 +20,14 @@ NimbusDNS panelinde ayrı bir **İstemci Sorguları** sekmesinde gösterir.
 - AD DNS önbellekten yanıt verse de Event 257 yazılır, bu yüzden önbellekten gelen yanıtlar da görünür.
 - Kayıtlar NimbusDNS'in `queries` tablosundan ayrı bir `client_queries` tablosunda tutulur.
   Sorgu günlüğü, istatistikler ve reklam engelleme değişmez. İstemci kayıtlarına, alan adı ve
-  zaman benzerliğine dayanarak `Blocked` sonucu **atanmaz**. Engelleme durumu sorgu günlüğünde kalır.
+  zaman benzerliğine dayanarak `Blocked` sonucu **atanmaz**.
+- **Durum** sütunu yalnızca DNS sunucusunun istemciye verdiği cevaptan okunur (`RCODE`, `Zone`,
+  A/AAAA için `PacketData`): RCODE 3 → *Bulunamadı*, diğer hata kodları → *Hata*, cevaptaki
+  tüm A/AAAA kayıtları `0.0.0.0` / `::` → *Engellendi* (NimbusDNS'in NULL modunda engellediği ad,
+  DC üzerinden istemciye döner), AD'nin kendi bölgesinden cevap → *Yerel bölge*, gerisi →
+  *Cevaplandı*. Eski toplayıcıdan gelen kayıtlarda durum boştur (—).
+- DNS sunucusunun kendi sorguları (`::1`, `127.x`; ör. DC üzerindeki Fortinet FSSO ajanının
+  ters sorguları) gerçek istemci olmadığı için kaydedilmez.
 - Saklama süresi, mevcut `dns.query-retention` ayarıyla aynıdır (varsayılan 30 gün).
 
 ## Neler değişti

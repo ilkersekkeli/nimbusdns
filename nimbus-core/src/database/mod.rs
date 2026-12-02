@@ -251,6 +251,15 @@ pub fn run_migrations(conn: &Connection) -> Result<(), DatabaseError> {
         info!("Applied migration v5 (client_queries table)");
     }
 
+    // Migration 6: the resolver's own answer status for each client query
+    // (answered / blocked / nxdomain / error / local). NULL for rows sent by
+    // older collectors. Additive; older binaries ignore the column.
+    if current_version < 6 {
+        conn.execute_batch("ALTER TABLE client_queries ADD COLUMN status TEXT;")?;
+        conn.execute("INSERT INTO schema_version (version) VALUES (6)", [])?;
+        info!("Applied migration v6 (client_queries.status)");
+    }
+
     Ok(())
 }
 
@@ -278,7 +287,7 @@ mod tests {
         let version: i32 = conn
             .query_row("SELECT COALESCE(MAX(version), 0) FROM schema_version", [], |r| r.get(0))
             .unwrap();
-        assert_eq!(version, 5, "migrations must reach the current schema version");
+        assert_eq!(version, 6, "migrations must reach the current schema version");
 
         for table in ["queries", "sessions", "message", "client_queries"] {
             let count: i64 = conn
@@ -296,7 +305,7 @@ mod tests {
         let version: i32 = conn
             .query_row("SELECT COALESCE(MAX(version), 0) FROM schema_version", [], |r| r.get(0))
             .unwrap();
-        assert_eq!(version, 5);
+        assert_eq!(version, 6);
     }
 
     #[test]

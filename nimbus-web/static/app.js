@@ -704,13 +704,26 @@ const collectorSetup = {
 
 // Client queries (imported from an upstream resolver, e.g. AD DNS) ─────────────
 // These rows come from a collector on the resolver the clients actually use.
-// They carry no NimbusDNS verdict: blocking status lives in the Query log and
-// is deliberately not matched to these rows by domain and time.
+// Their status is the answer that resolver gave the client (a blocked name
+// comes back from NimbusDNS as 0.0.0.0 / ::); rows are never matched to the
+// native query log by domain and time.
+const CQ_STATUS = {
+  answered: { label: 'Cevaplandı', cls: 'info', icon: 'globe' },
+  blocked: { label: 'Engellendi', cls: 'bad', icon: 'ban' },
+  nxdomain: { label: 'Bulunamadı', cls: 'warn', icon: 'alertCircle' },
+  error: { label: 'Hata', cls: 'bad', icon: 'alert' },
+  local: { label: 'Yerel bölge', cls: 'good', icon: 'server' },
+};
+function cqStatusPill(s) {
+  const st = CQ_STATUS[s];
+  return st ? `<span class="pill ${st.cls}">${icon(st.icon)}${esc(st.label)}</span>` : '<span class="muted">—</span>';
+}
 pages['client-queries'] = {
   title: 'İstemci Sorguları', sub: 'AD DNS üzerinden gelen gerçek istemci sorguları',
   limit: 50,
   render(params) {
-    this.f = { client: params.get('client') || '', domain: params.get('domain') || '', offset: 0 };
+    const status = params.get('status') || '';
+    this.f = { client: params.get('client') || '', domain: params.get('domain') || '', status: CQ_STATUS[status] ? status : '', offset: 0 };
     return `
       <div id="cq-banner"></div>
       <div class="card">
@@ -718,6 +731,10 @@ pages['client-queries'] = {
           <div class="toolbar" style="flex:1">
             <div class="input-group" style="width:200px">${icon('device')}<input class="input mono" id="cq-client" placeholder="İstemci IP" value="${esc(this.f.client)}" autocomplete="off" spellcheck="false" aria-label="İstemci IP"></div>
             <div class="input-group grow">${icon('search')}<input class="input" id="cq-domain" placeholder="Alan adı ara" value="${esc(this.f.domain)}" autocomplete="off" spellcheck="false" aria-label="Alan adı"></div>
+            <select class="select" id="cq-status" style="width:170px" aria-label="Durum">
+              <option value="">Tüm durumlar</option>
+              ${Object.entries(CQ_STATUS).map(([k, v]) => `<option value="${k}" ${k === this.f.status ? 'selected' : ''}>${esc(v.label)}</option>`).join('')}
+            </select>
           </div>
           <div class="toolbar">
             <button class="btn" data-act="cq-setup" data-busy="Hazırlanıyor…">${icon('key')}Toplayıcıyı kur</button>
@@ -727,12 +744,13 @@ pages['client-queries'] = {
         <div id="cq-body">${skeletonRows(8)}</div>
         <div class="card-foot" id="cq-foot" hidden></div>
       </div>
-      <p class="hint" style="margin-top:10px">Kaynak: Windows DNS Analytical günlüğü (Event 257). Engelleme durumu NimbusDNS <a href="#/queries">sorgu günlüğünde</a> görünür; bu kayıtlarla eşleştirilmez.</p>`;
+      <p class="hint" style="margin-top:10px">Kaynak: Windows DNS Analytical günlüğü (Event 257). Durum, DNS sunucusunun istemciye verdiği cevaptan okunur: NimbusDNS'in engellediği adlar 0.0.0.0 / :: olarak döner ve <b>Engellendi</b> görünür. Durumu “—” olan kayıtlar eski toplayıcıdan gelmiştir.</p>`;
   },
   async mount() {
     const reload = debounce(() => { this.f.offset = 0; this.load(); }, 300);
     $('#cq-client').addEventListener('input', e => { this.f.client = e.target.value.trim(); reload(); });
     $('#cq-domain').addEventListener('input', e => { this.f.domain = e.target.value.trim(); reload(); });
+    $('#cq-status').addEventListener('change', e => { this.f.status = e.target.value; this.f.offset = 0; this.load(); });
     await this.load();
     // Refresh the first page while it is being watched.
     this.timer = setInterval(() => { if (!document.hidden && this.f.offset === 0) this.load(true); }, 15000);
@@ -742,6 +760,7 @@ pages['client-queries'] = {
     const q = new URLSearchParams({ limit: this.limit, offset: this.f.offset });
     if (this.f.client) q.set('client', this.f.client);
     if (this.f.domain) q.set('domain', this.f.domain);
+    if (this.f.status) q.set('status', this.f.status);
     const body = $('#cq-body'), foot = $('#cq-foot');
     try {
       const d = await api('/api/client-queries?' + q);
@@ -751,19 +770,20 @@ pages['client-queries'] = {
       const rows = d.entries || [];
       this.total = d.total || 0;
       if (!rows.length) {
-        const filtered = this.f.client || this.f.domain;
+        const filtered = this.f.client || this.f.domain || this.f.status;
         body.innerHTML = emptyState('users', filtered ? 'Eşleşen sorgu yok' : 'Henüz istemci sorgusu yok',
-          filtered ? 'Farklı bir IP veya alan adı deneyin.' : 'Windows DNS sunucusundaki toplayıcı kayıt gönderdiğinde burada görünür.');
+          filtered ? 'Farklı bir IP, alan adı veya durum deneyin.' : 'Windows DNS sunucusundaki toplayıcı kayıt gönderdiğinde burada görünür.');
         foot.hidden = true;
         return;
       }
       body.innerHTML = `<div class="table-wrap"><table class="table">
-        <thead><tr><th class="hide-sm">Zaman</th><th>İstemci IP</th><th>Alan adı</th><th class="hide-sm">Tür</th><th class="hide-sm">Kaynak</th></tr></thead>
+        <thead><tr><th class="hide-sm">Zaman</th><th>İstemci IP</th><th>Alan adı</th><th class="hide-sm">Tür</th><th>Durum</th><th class="hide-sm">Kaynak</th></tr></thead>
         <tbody>${rows.map(r => `<tr>
             <td class="num hide-sm" title="${esc(fmtTime(r.timestamp))}" style="white-space:nowrap">${esc(tf.format(new Date(r.timestamp * 1000)))}<div class="cell-sub">${esc(fmtAgo(r.timestamp))}</div></td>
             <td class="mono" style="white-space:nowrap"><a href="#/client-queries?client=${encodeURIComponent(r.client)}">${esc(r.client)}</a></td>
             <td><div class="cell-domain mono" title="${esc(r.domain)}"><a href="#/client-queries?domain=${encodeURIComponent(r.domain)}">${esc(r.domain)}</a></div><div class="cell-sub show-sm" title="${esc(fmtTime(r.timestamp))}">${esc(tf.format(new Date(r.timestamp * 1000)))} · ${esc(qtype(r.query_type))}</div></td>
             <td class="hide-sm"><span class="tag">${esc(qtype(r.query_type))}</span></td>
+            <td>${cqStatusPill(r.status)}</td>
             <td class="mono hide-sm">${esc(r.source || '—')}</td>
           </tr>`).join('')}</tbody></table></div>`;
       foot.hidden = false;
