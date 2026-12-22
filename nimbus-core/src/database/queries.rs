@@ -308,9 +308,10 @@ impl QueryDb {
         let cutoff = chrono::Utc::now().timestamp() - 86400;
         self.conn.with_conn(|conn| {
             let mut stmt = conn.prepare(
+                // Unary `+` keeps SQLite on the timestamp index
                 "SELECT dbl_domain, COUNT(*) as cnt FROM queries \
-                 WHERE dbl_domain IS NOT NULL AND dbl_domain != '' AND timestamp >= ?1 \
-                 GROUP BY dbl_domain ORDER BY cnt DESC LIMIT ?2"
+                 WHERE +dbl_domain IS NOT NULL AND +dbl_domain != '' AND timestamp >= ?1 \
+                 GROUP BY +dbl_domain ORDER BY cnt DESC LIMIT ?2"
             )?;
             let rows = stmt.query_map(rusqlite::params![cutoff, limit as i64], |row| {
                 Ok(CountedItem {
@@ -331,9 +332,10 @@ impl QueryDb {
         let cutoff = chrono::Utc::now().timestamp() - 86400;
         self.conn.with_conn(|conn| {
             let mut stmt = conn.prepare(
+                // Unary `+` keeps SQLite on the timestamp index
                 "SELECT dbl_client, COUNT(*) as cnt FROM queries \
-                 WHERE dbl_client IS NOT NULL AND dbl_client != '' AND timestamp >= ?1 \
-                 GROUP BY dbl_client ORDER BY cnt DESC LIMIT ?2"
+                 WHERE +dbl_client IS NOT NULL AND +dbl_client != '' AND timestamp >= ?1 \
+                 GROUP BY +dbl_client ORDER BY cnt DESC LIMIT ?2"
             )?;
             let rows = stmt.query_map(rusqlite::params![cutoff, limit as i64], |row| {
                 Ok(CountedItem {

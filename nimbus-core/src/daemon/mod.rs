@@ -137,6 +137,12 @@ pub fn check_other_instance(pid_path: &Path) -> bool {
         Ok(p) => p,
         Err(_) => return false,
     };
+    // A leftover file holding our own PID is not another instance. In a
+    // container the process is always PID 1, so after an unclean stop (power
+    // loss, OOM kill) the old file would otherwise block every restart.
+    if u32::try_from(pid).is_ok_and(|p| p == std::process::id()) {
+        return false;
+    }
 
     match unsafe { libc::kill(pid, 0) } {
         0 => {
@@ -178,10 +184,16 @@ mod tests {
         let _ = fs::remove_file(&missing);
         assert!(!check_other_instance(&missing), "missing pid file → no other instance");
 
-        // Our own PID is alive → reports another instance
+        // A file left behind with our own PID (always 1 in a container) must
+        // not block startup after an unclean stop
         let own = temp_pid("own");
         fs::write(&own, std::process::id().to_string()).unwrap();
-        assert!(check_other_instance(&own), "a live PID must be detected");
+        assert!(!check_other_instance(&own), "our own PID is not another instance");
+
+        // Another live process → reports another instance
+        let other = temp_pid("other");
+        fs::write(&other, std::os::unix::process::parent_id().to_string()).unwrap();
+        assert!(check_other_instance(&other), "a live PID must be detected");
 
         // Unreachable / garbage pid → not running
         let stale = temp_pid("stale");
@@ -192,7 +204,7 @@ mod tests {
         fs::write(&garbage, "not-a-pid").unwrap();
         assert!(!check_other_instance(&garbage));
 
-        for p in [own, stale, garbage, missing] {
+        for p in [own, other, stale, garbage, missing] {
             let _ = fs::remove_file(p);
         }
     }

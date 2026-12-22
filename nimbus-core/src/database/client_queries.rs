@@ -293,8 +293,10 @@ impl QueryDb {
     ) -> Result<Vec<super::queries::CountedItem>, DatabaseError> {
         self.conn.with_conn(|conn| {
             let mut stmt = conn.prepare(
+                // `+client` keeps SQLite on the timestamp index; grouping via
+                // the client index would read every stored row.
                 "SELECT client, COUNT(*) AS cnt FROM client_queries \
-                 WHERE timestamp >= ?1 GROUP BY client ORDER BY cnt DESC, client ASC LIMIT ?2",
+                 WHERE timestamp >= ?1 GROUP BY +client ORDER BY cnt DESC, client ASC LIMIT ?2",
             )?;
             let rows = stmt.query_map(params![since, limit as i64], |row| {
                 Ok(super::queries::CountedItem { name: row.get(0)?, count: row.get(1)? })
